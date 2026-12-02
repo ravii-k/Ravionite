@@ -91,11 +91,11 @@
     }, 1800);
   }
 
-  function buildPromptCards(prompts) {
+  function buildPromptCards(prompts, reader) {
     var grid = document.getElementById("promptsGrid");
     if (!grid) return;
 
-    prompts.forEach(function (prompt, index) {
+    prompts.forEach(function (prompt) {
       var card = document.createElement("div");
       card.className = "prompt-card";
       card.setAttribute("data-reveal", "");
@@ -107,68 +107,11 @@
         '<div class="prompt-divider"></div>' +
         '<div class="prompt-how-label">How to use</div>' +
         '<div class="prompt-how">' + prompt.howTo + "</div>" +
-        '<button class="copy-btn" type="button" data-index="' + index + '">Copy Prompt</button>';
+        '<button class="copy-btn" type="button">Copy Prompt</button>';
 
-      card.addEventListener("click", function (event) {
-        if (event.target.closest(".copy-btn")) return;
-        openOverlay(prompts, index);
-      });
-
-      card.querySelector(".copy-btn").addEventListener("click", function (event) {
-        event.stopPropagation();
-        NexusTheme.copyText(prompt.prompt).then(function () {
-          updateButtonState(event.currentTarget, "Copy Prompt", "Copied!");
-        });
-      });
+      reader.bindCard(card, prompt);
 
       grid.appendChild(card);
-    });
-  }
-
-  function openOverlay(prompts, index) {
-    var prompt = prompts[index];
-    var overlay = document.getElementById("overlay");
-    var copyButton = document.getElementById("overlayCopyBtn");
-
-    setText("overlayTag", "Prompt " + prompt.num + " / " + prompt.tag);
-    setText("overlayTitle", prompt.title);
-    setText("overlayDesc", prompt.desc);
-    setText("overlayPrompt", prompt.prompt);
-    copyButton.textContent = "Copy Full Prompt";
-    copyButton.classList.remove("copied");
-    copyButton.dataset.index = String(index);
-
-    overlay.classList.add("active");
-    document.body.style.overflow = "hidden";
-  }
-
-  function closeOverlay() {
-    var overlay = document.getElementById("overlay");
-    if (!overlay) return;
-    overlay.classList.remove("active");
-    document.body.style.overflow = "";
-  }
-
-  function bindOverlay(prompts) {
-    var overlay = document.getElementById("overlay");
-    var closeButton = document.getElementById("overlayClose");
-    var copyButton = document.getElementById("overlayCopyBtn");
-
-    overlay.addEventListener("click", function (event) {
-      if (event.target === overlay) closeOverlay();
-    });
-
-    closeButton.addEventListener("click", closeOverlay);
-
-    copyButton.addEventListener("click", function () {
-      var index = Number(copyButton.dataset.index || 0);
-      NexusTheme.copyText(prompts[index].prompt).then(function () {
-        updateButtonState(copyButton, "Copy Full Prompt", "Copied!");
-      });
-    });
-
-    document.addEventListener("keydown", function (event) {
-      if (event.key === "Escape") closeOverlay();
     });
   }
 
@@ -202,9 +145,8 @@
     setText("promptCopy", config.promptSection.copy);
 
     renderSteps(config.steps);
-    buildPromptCards(config.prompts);
+    buildPromptCards(config.prompts, NexusTheme.setupPromptReader());
     setWorkflow(config.workflow);
-    bindOverlay(config.prompts);
 
     document.getElementById("collectionPrimaryCta").setAttribute("href", "#prompts");
     document.getElementById("collectionQuickCopy").addEventListener("click", function () {
@@ -231,9 +173,7 @@
     setText("ctaSub", config.cta.subtitle);
     setText("ctaPrimary", config.cta.primaryLabel);
 
-    renderChips([]);
-
-    NexusTheme.setupNav("navbar");
+    NexusTheme.setupNav("navbar", true);
     NexusTheme.setupScrollProgress("scrollProgress");
     NexusTheme.setupHeroIntro();
     NexusTheme.createHeroScene({

@@ -8,12 +8,12 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&amp;family=DM+Mono:wght@300;400;500&amp;family=Figtree:wght@300;400;500;600&amp;display=swap" rel="stylesheet">
-<link rel="stylesheet" href="./theme.css?v=20260406-secure">
+<link rel="stylesheet" href="./theme.css?v=20261202-ui">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/ScrollTrigger.min.js"></script>
 </head>
-<body>
+<body class="collection-page">
 <div class="bg-canvas">
   <div class="glow g1"></div>
   <div class="glow g2"></div>
@@ -182,19 +182,19 @@
   <div class="footer-copy">Crafted by Ravi Kashyap</div>
 </footer>
 
-<div class="overlay" id="overlay">
+<dialog class="overlay" id="overlay" aria-labelledby="overlayTitle">
   <div class="overlay-card">
-    <button class="overlay-close" type="button" id="overlayClose">&times;</button>
+    <button class="overlay-close" type="button" id="overlayClose" aria-label="Close prompt">&times;</button>
     <div class="overlay-tag" id="overlayTag"></div>
     <div class="overlay-title" id="overlayTitle"></div>
     <div class="overlay-desc" id="overlayDesc"></div>
     <div class="overlay-prompt" id="overlayPrompt"></div>
     <button class="overlay-copy-btn" id="overlayCopyBtn" type="button">Copy Full Prompt</button>
   </div>
-</div>
+</dialog>
 
-<script src="./theme.js?v=20260406-secure"></script>
-<script src="./collection-page.js?v=20260406-secure"></script>
+<script src="./theme.js?v=20261202-ui"></script>
+<script src="./collection-page.js?v=20261202-ui"></script>
 <script>
 window.collectionConfig = {
   metaTitle: "Memory Systems - Ravionite",
