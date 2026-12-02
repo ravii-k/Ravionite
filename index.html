@@ -8,12 +8,12 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&amp;family=DM+Mono:wght@300;400;500&amp;family=Figtree:wght@300;400;500;600&amp;display=swap" rel="stylesheet">
-<link rel="stylesheet" href="./theme.css?v=20260406-secure">
+<link rel="stylesheet" href="./theme.css?v=20261202-ui">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/ScrollTrigger.min.js"></script>
 </head>
-<body>
+<body class="home-page">
 <div class="bg-canvas">
   <div class="glow g1"></div>
   <div class="glow g2"></div>
@@ -157,7 +157,7 @@
             <div class="card-kicker">Context Infrastructure</div>
             <div class="detail-title">memoryweave</div>
           </div>
-          <div class="card-icon" style="background:linear-gradient(135deg,rgba(123,47,255,0.2),rgba(47,111,255,0.2));border:1px solid rgba(123,47,255,0.25)">MW</div>
+          <div class="card-icon" style="background:linear-gradient(135deg,rgba(123,47,255,0.2),rgba(47,111,255,0.2));border:1px solid rgba(123,47,255,0.25)"><span>MW</span><span class="project-visual project-visual-nodes" aria-hidden="true"><i></i><i></i><i></i></span></div>
         </div>
         <div class="detail-copy">
           An exploration in contextual memory for AI-assisted workflows: persistent structure, meaningful recall, and state that behaves more like continuity than retrieval.
@@ -176,7 +176,7 @@
             <div class="card-kicker">Desktop Utility</div>
             <div class="detail-title">R-Cliponite</div>
           </div>
-          <div class="card-icon" style="background:linear-gradient(135deg,rgba(47,111,255,0.18),rgba(47,200,255,0.18));border:1px solid rgba(47,111,255,0.25)">RC</div>
+          <div class="card-icon" style="background:linear-gradient(135deg,rgba(47,111,255,0.18),rgba(47,200,255,0.18));border:1px solid rgba(47,111,255,0.25)"><span>RC</span><span class="project-visual project-visual-snippets" aria-hidden="true"><i></i><i></i><i></i></span></div>
         </div>
         <div class="detail-copy">
           A lightweight productivity utility built around clipboard speed and repeat-use patterns. The idea is simple: reduce the friction between noticing something useful and actually using it.
@@ -195,7 +195,7 @@
             <div class="card-kicker">Native macOS App</div>
             <div class="detail-title">R-Journal</div>
           </div>
-          <div class="card-icon" style="background:linear-gradient(135deg,rgba(155,95,255,0.18),rgba(47,111,255,0.2));border:1px solid rgba(155,95,255,0.24)">RJ</div>
+          <div class="card-icon" style="background:linear-gradient(135deg,rgba(155,95,255,0.18),rgba(47,111,255,0.2));border:1px solid rgba(155,95,255,0.24)"><span>RJ</span><span class="project-visual project-visual-chart" aria-hidden="true"><i></i><i></i><i></i></span></div>
         </div>
         <div class="detail-copy">
           A native macOS trading journal for Nifty 50 options traders. It logs CE and PE trades, tracks emotions, enforces personal rules, and measures win rate, expectancy, drawdown, and discipline score with all data stored locally.
@@ -214,7 +214,7 @@
             <div class="card-kicker">macOS AI Client</div>
             <div class="detail-title">QwenFree</div>
           </div>
-          <div class="card-icon" style="background:linear-gradient(135deg,rgba(47,212,160,0.16),rgba(47,200,255,0.18));border:1px solid rgba(47,212,160,0.25)">QF</div>
+          <div class="card-icon" style="background:linear-gradient(135deg,rgba(47,212,160,0.16),rgba(47,200,255,0.18));border:1px solid rgba(47,212,160,0.25)"><span>QF</span><span class="project-visual project-visual-terminal" aria-hidden="true"></span></div>
         </div>
         <div class="detail-copy">
           An open-source Mac client for the community uncensored Qwen3.8-27B model, served from a temporary Kaggle GPU notebook with an optional smaller model for local use on Apple Silicon.
@@ -327,7 +327,7 @@
   <div class="footer-copy">Delhi, India / 2026</div>
 </footer>
 
-<script src="./theme.js?v=20260406-secure"></script>
+<script src="./theme.js?v=20261202-ui"></script>
 <script>
 const homeMarqueeItems = [
   { name: "Prompt Engineer", tag: "Primary practice", icon: "PE", bg: "rgba(123,47,255,0.15)", border: "rgba(123,47,255,0.3)" },
@@ -345,9 +345,10 @@ const homeMarqueeItems = [
 ];
 
 document.addEventListener("DOMContentLoaded", function () {
-  NexusTheme.setupNav("navbar");
+  NexusTheme.setupNav("navbar", true);
   NexusTheme.setupHeroIntro();
   NexusTheme.setupReveal();
+  NexusTheme.setupProjects();
   NexusTheme.setupContactForm();
   NexusTheme.setupThoughtArchive();
   NexusTheme.setupSampleChapterAccess();
