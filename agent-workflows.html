@@ -8,12 +8,12 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&amp;family=DM+Mono:wght@300;400;500&amp;family=Figtree:wght@300;400;500;600&amp;display=swap" rel="stylesheet">
-<link rel="stylesheet" href="./theme.css?v=20260406-secure">
+<link rel="stylesheet" href="./theme.css?v=20261202-ui">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/ScrollTrigger.min.js"></script>
 </head>
-<body>
+<body class="collection-page">
 <div class="bg-canvas">
   <div class="glow g1"></div>
   <div class="glow g2"></div>
@@ -182,19 +182,19 @@
   <div class="footer-copy">Crafted by Ravi Kashyap</div>
 </footer>
 
-<div class="overlay" id="overlay">
+<dialog class="overlay" id="overlay" aria-labelledby="overlayTitle">
   <div class="overlay-card">
-    <button class="overlay-close" type="button" id="overlayClose">&times;</button>
+    <button class="overlay-close" type="button" id="overlayClose" aria-label="Close prompt">&times;</button>
     <div class="overlay-tag" id="overlayTag"></div>
     <div class="overlay-title" id="overlayTitle"></div>
     <div class="overlay-desc" id="overlayDesc"></div>
     <div class="overlay-prompt" id="overlayPrompt"></div>
     <button class="overlay-copy-btn" id="overlayCopyBtn" type="button">Copy Full Prompt</button>
   </div>
-</div>
+</dialog>
 
-<script src="./theme.js?v=20260406-secure"></script>
-<script src="./collection-page.js?v=20260406-secure"></script>
+<script src="./theme.js?v=20261203-copy-feedback"></script>
+<script src="./collection-page.js?v=20261203-clarity"></script>
 <script>
 window.collectionConfig = {
   metaTitle: "Agent Workflows - Ravionite",
@@ -211,7 +211,7 @@ window.collectionConfig = {
       { text: "For Reliable" },
       { text: "LLM Systems.", gradient: true }
     ],
-    subtitle: "A prompt collection for routing, orchestration, tool contracts, evaluator loops, and clean handoffs. Built for serious agentic systems where legibility matters as much as capability.",
+    subtitle: "Six prompts for routing a task, defining tool inputs and outputs, assigning work, checking results, and handing work over.",
     primaryCtaLabel: "Explore All 6",
     quickCopyLabel: "Copy Prompt 01",
     quickCopyIndex: 0
@@ -224,7 +224,7 @@ window.collectionConfig = {
   intro: {
     label: "Before You Build",
     title: "Start simple, then add orchestration only where it pays for itself.",
-    copy: "The most reliable agent systems are usually the ones that know when not to be elaborate. Use these prompts to make decomposition explicit, keep tool contracts tight, and force evaluation back into the loop."
+    copy: "Start with the deliverable and the checks it must pass. Add workers when the task has independent parts, and give each worker a clear brief."
   },
   warning: {
     title: "Do Not Reach For Multi-Agent Structure By Default",
@@ -239,8 +239,8 @@ window.collectionConfig = {
   ],
   promptSection: {
     label: "The Toolkit",
-    title: "Six prompts for real agent workflows.",
-    copy: "These are structured for clarity, decomposition, and reliability. They are especially useful when you are moving from single prompts to multi-step systems."
+    title: "Six prompts for building agent workflows",
+    copy: "Use the router to choose an execution plan. Use the tool contract, evaluator, and handoff prompts where the plan needs them."
   },
   workflow: {
     label: "Suggested Order",
@@ -258,7 +258,7 @@ window.collectionConfig = {
   },
   cta: {
     title: "Build agents that stay<br><span class='gradient-text'>legible.</span>",
-    subtitle: "The point is not complexity. The point is reliable structure, measurable output quality, and systems that can survive revision.",
+    subtitle: "Write down what each step receives, what it returns, and how you’ll check the result.",
     primaryLabel: "Re-open The Toolkit"
   },
   prompts: [

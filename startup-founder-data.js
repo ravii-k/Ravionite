@@ -13,14 +13,14 @@ window.collectionConfig = {
         "text": "Startup Founder"
       },
       {
-        "text": "Prompts That"
+        "text": "Prompts for"
       },
       {
-        "text": "Think At Scale.",
+        "text": "Early Decisions.",
         "gradient": true
       }
     ],
-    "subtitle": "Seven precision-engineered prompts for market analysis, offer design, growth planning, and scaling. Built for founders who need the rigor of a full strategy team in a single conversation.",
+    "subtitle": "Seven prompts for sizing a market, testing an offer, planning distribution, comparing competitors, and deciding when to scale.",
     "primaryCtaLabel": "Explore All 7",
     "quickCopyLabel": "Copy Prompt 01",
     "quickCopyIndex": 0
@@ -41,12 +41,12 @@ window.collectionConfig = {
   ],
   "intro": {
     "label": "Before You Prompt",
-    "title": "Every bracket is a required field. No exceptions.",
-    "copy": "These prompts need your specific context to work. Vague inputs do not simplify the output, they corrupt it. Fill every placeholder before you run."
+    "title": "Fill in every bracketed field",
+    "copy": "Replace each placeholder with details about your business, including the market, buyer, and budget."
   },
   "warning": {
-    "title": "Do Not Run These Cold",
-    "text": "Each prompt has required context fields marked with brackets. Skipping them produces generic output that costs you time and trust in the results. Specific inputs are the entire point.",
+    "title": "What to have on hand",
+    "text": "Check which fields your chosen prompt asks for. Have a specific figure ready for fields such as budget, price floor, or runway.",
     "chips": [
       "Niche",
       "Geography",
@@ -77,8 +77,8 @@ window.collectionConfig = {
   ],
   "promptSection": {
     "label": "The Toolkit",
-    "title": "Seven prompts for real startup decisions.",
-    "copy": "From market sizing to scaling operations, these are structured for clarity, specificity, and outputs you can use in a deck, an offer page, or an investor conversation."
+    "title": "Seven prompts for planning a startup",
+    "copy": "Start with the question you need to answer. The prompts can help you draft a market estimate, an offer page, or a plan for reaching buyers."
   },
   "workflow": {
     "label": "Suggested Order",
@@ -105,7 +105,7 @@ window.collectionConfig = {
   },
   "cta": {
     "title": "Build a business that<br><span class=\"gradient-text\">compounds.</span>",
-    "subtitle": "The point is not to have prompts. The point is to make better decisions at the speed of thought with the rigor of a real strategy team behind every output.",
+    "subtitle": "Run the prompts again when your budget, customers, or sales channels change. Compare the results before deciding what to do next.",
     "primaryLabel": "Re-open The Toolkit"
   },
   "prompts": [

@@ -8,12 +8,12 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&amp;family=DM+Mono:wght@300;400;500&amp;family=Figtree:wght@300;400;500;600&amp;display=swap" rel="stylesheet">
-<link rel="stylesheet" href="./theme.css?v=20260406-secure">
+<link rel="stylesheet" href="./theme.css?v=20261202-ui">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/ScrollTrigger.min.js"></script>
 </head>
-<body>
+<body class="collection-page">
 <div class="bg-canvas">
   <div class="glow g1"></div>
   <div class="glow g2"></div>
@@ -182,19 +182,19 @@
   <div class="footer-copy">Crafted by Ravi Kashyap</div>
 </footer>
 
-<div class="overlay" id="overlay">
+<dialog class="overlay" id="overlay" aria-labelledby="overlayTitle">
   <div class="overlay-card">
-    <button class="overlay-close" type="button" id="overlayClose">&times;</button>
+    <button class="overlay-close" type="button" id="overlayClose" aria-label="Close prompt">&times;</button>
     <div class="overlay-tag" id="overlayTag"></div>
     <div class="overlay-title" id="overlayTitle"></div>
     <div class="overlay-desc" id="overlayDesc"></div>
     <div class="overlay-prompt" id="overlayPrompt"></div>
     <button class="overlay-copy-btn" id="overlayCopyBtn" type="button">Copy Full Prompt</button>
   </div>
-</div>
+</dialog>
 
-<script src="./theme.js?v=20260406-secure"></script>
-<script src="./collection-page.js?v=20260406-secure"></script>
+<script src="./theme.js?v=20261203-copy-feedback"></script>
+<script src="./collection-page.js?v=20261203-clarity"></script>
 <script>
 window.collectionConfig = {
   metaTitle: "Memory Systems - Ravionite",
@@ -211,7 +211,7 @@ window.collectionConfig = {
       { text: "For Stateful" },
       { text: "AI Work.", gradient: true }
     ],
-    subtitle: "A prompt collection for designing what an AI system should remember, when it should update memory, how memory should be typed, and how to prevent drift.",
+    subtitle: "Six prompts for deciding what an AI assistant should remember, how it should store it, and when it should update or forget it.",
     primaryCtaLabel: "Explore All 6",
     quickCopyLabel: "Copy Prompt 01",
     quickCopyIndex: 0
@@ -223,8 +223,8 @@ window.collectionConfig = {
   ],
   intro: {
     label: "Before You Store",
-    title: "Memory is a system design problem, not just a longer context window.",
-    copy: "The useful question is never should this be remembered in the abstract. The useful question is what kind of memory this is, when it should be updated, and whether it helps future work more than it harms it."
+    title: "Decide what belongs in memory",
+    copy: "A task’s current state, a standing preference, and a record of a past event each need different rules for storage and updates."
   },
   warning: {
     title: "Do Not Save Everything",
@@ -239,8 +239,8 @@ window.collectionConfig = {
   ],
   promptSection: {
     label: "The Toolkit",
-    title: "Six prompts for building memory that actually helps.",
-    copy: "These prompts work for agent systems, long-running assistants, and any workflow where the model has to carry useful state across sessions without becoming confused."
+    title: "Six prompts for managing memory",
+    copy: "Use these prompts to classify memory, extract preferences, summarize past sessions, write playbooks, or audit saved records."
   },
   workflow: {
     label: "Suggested Order",
@@ -258,7 +258,7 @@ window.collectionConfig = {
   },
   cta: {
     title: "Store less, remember<br><span class='gradient-text'>better.</span>",
-    subtitle: "The goal is not maximum retention. The goal is future usefulness with minimal drift, confusion, and privacy risk.",
+    subtitle: "Keep information that will help in a future session. Review it for conflicts and remove it when it’s stale or no longer needed.",
     primaryLabel: "Re-open The Toolkit"
   },
   prompts: [

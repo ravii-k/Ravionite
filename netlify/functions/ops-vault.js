@@ -1,3 +1,5 @@
+const isPreview = require("../is-preview");
+
 const fs = require("fs");
 const path = require("path");
 const crypto = require("crypto");
@@ -6,6 +8,10 @@ const COOKIE_NAME = "ravionite_ops_gate";
 const TEMPLATE_PATH = path.resolve(__dirname, "../../ops-vault-template.html");
 
 exports.handler = async function (event) {
+  if (isPreview(event)) {
+    return respond(503, "The vault is unavailable on this preview.", { "Content-Type": "text/plain; charset=utf-8", "Cache-Control": "no-store" });
+  }
+
   if (event.httpMethod === "POST") {
     return handleGateSubmit(event);
   }

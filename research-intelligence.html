@@ -4,11 +4,11 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Research Intelligence - Ravionite</title>
-<meta name="description" content="Nine professional-grade AI prompts for deep literature analysis, contradiction mapping, gap finding, and synthesis.">
+<meta name="description" content="Nine prompts for comparing academic papers, checking methods, and writing a cited synthesis.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&amp;family=DM+Mono:wght@300;400;500&amp;family=Figtree:wght@300;400;500;600&amp;display=swap" rel="stylesheet">
-<link rel="stylesheet" href="./theme.css?v=20260406-secure">
+<link rel="stylesheet" href="./theme.css?v=20261202-ui">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/ScrollTrigger.min.js"></script>
@@ -50,13 +50,13 @@
       </div>
 
       <h1 class="hero-title">
-        <span class="hero-line"><span class="hero-line-inner">9 Prompts That</span></span>
-        <span class="hero-line"><span class="hero-line-inner">Think Like</span></span>
-        <span class="hero-line"><span class="hero-line-inner"><span class="gradient-text">A Scientist.</span></span></span>
+        <span class="hero-line"><span class="hero-line-inner">Nine Prompts</span></span>
+        <span class="hero-line"><span class="hero-line-inner">for Reading</span></span>
+        <span class="hero-line"><span class="hero-line-inner"><span class="gradient-text">Research.</span></span></span>
       </h1>
 
       <p class="hero-sub">
-        Professional-grade prompts for deep academic literature analysis. Built for researchers, students, and knowledge workers who need structure, contradiction-finding, and synthesis rather than shallow summaries.
+        Use these nine prompts to read a set of papers together, compare their methods and claims, and write a synthesis that cites its sources.
       </p>
 
       <div class="hero-actions">
@@ -67,7 +67,7 @@
       <div class="hero-stats">
         <div class="stat-item">
           <div class="stat-num" id="research-stat-1">00</div>
-          <div class="stat-label">Upgraded Prompts</div>
+          <div class="stat-label">Prompts</div>
         </div>
         <div class="stat-item">
           <div class="stat-num" id="research-stat-2">00</div>
@@ -84,18 +84,18 @@
   <section class="section" id="toolkit">
     <div class="section-header" data-reveal>
       <div class="section-label">Before You Start</div>
-      <h2 class="section-title">Use the collection like a workflow, not a grab bag.</h2>
+      <h2 class="section-title">Start by mapping the papers</h2>
       <p class="section-sub">
-        The prompts are designed to stack. Start with intake, move into analysis, and end with a plain-language truth test. That sequence is what makes the system work.
+        Run the intake prompt first so you have a table of the papers and their findings. Use that table to choose which disagreements, methods, or gaps to examine.
       </p>
     </div>
 
     <div class="alert-banner alert-banner-danger" data-reveal>
       <div class="alert-icon">&#9888;</div>
       <div>
-        <div class="alert-title">Advanced Models Only</div>
+        <div class="alert-title">Check the model’s output</div>
         <div class="alert-text">
-          These prompts are structurally demanding. They rely on multi-step reasoning, careful synthesis, and strict instruction-following. Basic or free-tier models will usually flatten the output and miss the point of the framework.
+          Use a model that can read the full set of papers and follow a multi-step prompt. Check that it keeps the required fields and attributes claims to the right sources.
         </div>
         <div class="chip-row">
           <span class="chip">Claude Opus / Sonnet</span>
@@ -141,7 +141,7 @@
       <div class="section-label">The Toolkit</div>
       <h2 class="section-title">All 9 prompts.</h2>
       <p class="section-sub">
-        Each card opens a full prompt overlay and includes one-click copy. The prompts below retain the original collection content while adopting the visual system and motion language of the rebuilt site.
+        Choose Read Prompt to see the instructions, or Copy Prompt to use them in your own session.
       </p>
     </div>
 
@@ -153,9 +153,9 @@
   <section class="section" id="workflow">
     <div class="section-header" data-reveal>
       <div class="section-label">Recommended Run Order</div>
-      <h2 class="section-title">Use it like a lab workflow.</h2>
+      <h2 class="section-title">From intake to a checked synthesis</h2>
       <p class="section-sub">
-        Intake first, analysis second, synthesis third, honesty last. If you skip the sequence, you lose a lot of the system's leverage.
+        Once you’ve mapped the papers, pick the analysis prompts that fit your question. Synthesize the findings, then check which claims the evidence can support.
       </p>
     </div>
 
@@ -164,7 +164,7 @@
         <div class="featured-badge">Suggested Order</div>
         <div class="featured-title">01 -> 02 / 04 / 05 / 06 -> 09</div>
         <div class="featured-copy">
-          Prompt 01 gives you the map. Prompts 02 through 08 let you interrogate that map from different angles. Prompt 09 is the check against false confidence. That structure is the whole collection philosophy.
+          Prompt 01 maps the papers. Prompts 02 through 08 compare the evidence and help draft a synthesis. Prompt 09 asks you to name the weakest claim and explain why it’s weak.
         </div>
 
         <div class="metric-grid">
@@ -211,10 +211,10 @@
 
   <section class="section cta-section">
     <div class="cta-inner" data-reveal>
-      <div class="section-label" style="position:relative;margin-bottom:16px;">Collection Footer</div>
-      <h2 class="cta-title">Use them. Improve them.<br><span class="gradient-text">Share them.</span></h2>
+      <div class="section-label" style="position:relative;margin-bottom:16px;">Working with the papers</div>
+      <h2 class="cta-title">Check your synthesis<br><span class="gradient-text">against the sources.</span></h2>
       <p class="cta-sub">
-        Best results come from 5 to 20 papers on a tightly scoped topic. Keep your citations honest. Let the prompts surface uncertainty instead of smoothing it away.
+        Start with 5 to 20 papers on a specific question. Verify the citations and make clear where the papers disagree or the evidence is thin.
       </p>
       <div class="cta-btns">
         <a class="btn btn-primary btn-lg" href="#prompts">Re-open The Toolkit</a>
@@ -235,18 +235,18 @@
   <div class="footer-copy">Crafted by Ravi Kashyap</div>
 </footer>
 
-<div class="overlay" id="overlay">
+<dialog class="overlay" id="overlay" aria-labelledby="overlayTitle">
   <div class="overlay-card">
-    <button class="overlay-close" type="button" id="overlayClose">&times;</button>
+    <button class="overlay-close" type="button" id="overlayClose" aria-label="Close prompt">&times;</button>
     <div class="overlay-tag" id="overlayTag"></div>
     <div class="overlay-title" id="overlayTitle"></div>
     <div class="overlay-desc" id="overlayDesc"></div>
     <div class="overlay-prompt" id="overlayPrompt"></div>
     <button class="overlay-copy-btn" id="overlayCopyBtn" type="button">Copy Full Prompt</button>
   </div>
-</div>
+</dialog>
 
-<script src="./theme.js?v=20260406-secure"></script>
+<script src="./theme.js?v=20261203-copy-feedback"></script>
 <script>
 const promptsData = [
   {
@@ -540,89 +540,17 @@ If the literature is too thin, contradictory, or preliminary to support confiden
   }
 ];
 
-function updateButtonState(button, idleLabel, successLabel) {
-  button.textContent = successLabel;
-  button.classList.add("copied");
-  window.setTimeout(function () {
-    button.textContent = idleLabel;
-    button.classList.remove("copied");
-  }, 1800);
-}
-
-function buildPromptCards() {
-  const grid = document.getElementById("promptsGrid");
-  promptsData.forEach(function (prompt, index) {
-    const card = document.createElement("div");
-    card.className = "prompt-card";
-    card.setAttribute("data-reveal", "");
-    card.innerHTML = `
-      <div class="prompt-num">${prompt.num}</div>
-      <div class="prompt-tag">${prompt.tag}</div>
-      <div class="prompt-title">${prompt.title}</div>
-      <div class="prompt-desc">${prompt.desc}</div>
-      <div class="prompt-divider"></div>
-      <div class="prompt-how-label">How to use</div>
-      <div class="prompt-how">${prompt.howTo}</div>
-      <button class="copy-btn" type="button" data-index="${index}">Copy Prompt</button>
-    `;
-
-    card.addEventListener("click", function (event) {
-      if (event.target.closest(".copy-btn")) return;
-      openOverlay(index);
-    });
-
-    const copyButton = card.querySelector(".copy-btn");
-    copyButton.addEventListener("click", function (event) {
-      event.stopPropagation();
-      NexusTheme.copyText(prompt.prompt).then(function () {
-        updateButtonState(copyButton, "Copy Prompt", "Copied!");
-      });
-    });
-
-    grid.appendChild(card);
-  });
-}
-
-function openOverlay(index) {
-  const prompt = promptsData[index];
-  const overlay = document.getElementById("overlay");
-  const copyButton = document.getElementById("overlayCopyBtn");
-
-  document.getElementById("overlayTag").textContent = "Prompt " + prompt.num + " / " + prompt.tag;
-  document.getElementById("overlayTitle").textContent = prompt.title;
-  document.getElementById("overlayDesc").textContent = prompt.desc;
-  document.getElementById("overlayPrompt").textContent = prompt.prompt;
-  copyButton.textContent = "Copy Full Prompt";
-  copyButton.classList.remove("copied");
-  copyButton.dataset.index = String(index);
-
-  overlay.classList.add("active");
-  document.body.style.overflow = "hidden";
-}
-
-function closeOverlay() {
-  document.getElementById("overlay").classList.remove("active");
-  document.body.style.overflow = "";
-}
-
-function copyPromptByIndex(index, button, idleLabel, successLabel) {
-  const prompt = promptsData[index];
-  return NexusTheme.copyText(prompt.prompt).then(function () {
-    if (button) updateButtonState(button, idleLabel, successLabel);
-  });
-}
-
 document.addEventListener("DOMContentLoaded", function () {
-  buildPromptCards();
+  NexusTheme.renderPromptCards(promptsData);
 
-  NexusTheme.setupNav("navbar");
+  NexusTheme.setupNav("navbar", true);
   NexusTheme.setupScrollProgress("scrollProgress");
   NexusTheme.setupHeroIntro();
   NexusTheme.setupReveal();
   NexusTheme.createHeroScene({ canvasId: "research-hero-canvas", heroSelector: "#hero", widthRatio: 0.6, sceneScale: 0.66, sceneX: 0.06, variant: "research" });
 
   window.setTimeout(function () {
-    NexusTheme.animateNumber("research-stat-1", 0, 9, 1400, function (value) {
+    NexusTheme.animateNumber("research-stat-1", 0, promptsData.length, 1400, function (value) {
       return String(value).padStart(2, "0");
     });
     NexusTheme.animateNumber("research-stat-2", 0, 20, 1600, function (value) {
@@ -633,38 +561,9 @@ document.addEventListener("DOMContentLoaded", function () {
     });
   }, 1300);
 
-  window.setTimeout(function () {
-    document.getElementById("workflow-progress").style.width = "100%";
-    NexusTheme.animateNumber("workflow-fill", 0, 100, 1400, function (value) {
-      return value + "%";
-    });
-  }, 900);
-
-  const intakeButton = document.getElementById("copy-intake-btn");
-  intakeButton.addEventListener("click", function () {
-    copyPromptByIndex(0, intakeButton, "Copy Prompt 01", "Copied!");
-  });
-
-  const synthesisButton = document.getElementById("copy-synthesis-btn");
-  synthesisButton.addEventListener("click", function () {
-    copyPromptByIndex(5, synthesisButton, "Copy Prompt 06", "Copied!");
-  });
-
-  const overlay = document.getElementById("overlay");
-  overlay.addEventListener("click", function (event) {
-    if (event.target === overlay) closeOverlay();
-  });
-
-  document.getElementById("overlayClose").addEventListener("click", closeOverlay);
-
-  document.getElementById("overlayCopyBtn").addEventListener("click", function () {
-    const index = Number(this.dataset.index || 0);
-    copyPromptByIndex(index, this, "Copy Full Prompt", "Copied!");
-  });
-
-  document.addEventListener("keydown", function (event) {
-    if (event.key === "Escape") closeOverlay();
-  });
+  NexusTheme.animateWorkflowProgress();
+  NexusTheme.bindPromptCopy("copy-intake-btn", promptsData[0].prompt);
+  NexusTheme.bindPromptCopy("copy-synthesis-btn", promptsData[5].prompt);
 });
 </script>
 </body>

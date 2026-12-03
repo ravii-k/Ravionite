@@ -1,4 +1,4 @@
-import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm";
+let createClient;
 
 const storageKey = "ravionite.admin.publishable_key";
 const projectUrl = (window.__RAVIONITE_CONFIG__ && window.__RAVIONITE_CONFIG__.supabaseUrl) || document.documentElement.dataset.supabaseUrl || "";
@@ -14,19 +14,34 @@ let authSubscription = null;
 let allMessages = [];
 let pendingRequests = [];
 let allThoughts = [];
+let editingThought = null;
+let thoughtOwnerSession = null;
+let thoughtBusy = false;
+let thoughtLoad = 0;
 let messageTotalCount = 0;
 let currentUser = null;
 let currentAdminRow = null;
 
 const els = {};
 
-document.addEventListener("DOMContentLoaded", function () {
+document.addEventListener("DOMContentLoaded", async function () {
+  if (!document.getElementById("admin-login-form")) return;
+  ({ createClient } = await import("https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm"));
   cacheElements();
   bootTheme();
   bindEvents();
   hydratePublishableKey();
   bootClientFromStorage();
 });
+
+export function startThoughtReview(client) {
+  if (!document.getElementById("thought-review") || document.getElementById("admin-login-form")) return;
+  cacheElements();
+  bindThoughtEvents();
+  supabase = client;
+  currentUser = { id: "browser-fixture" };
+  return loadThoughts();
+}
 
 function cacheElements() {
   [
@@ -55,6 +70,10 @@ function cacheElements() {
     "admin-dashboard-profile-form",
     "admin-dashboard-profile-status",
     "admin-thought-form",
+    "admin-thought-controls",
+    "admin-thought-editor-label",
+    "admin-thought-cancel",
+    "admin-thought-refresh",
     "admin-thought-status",
     "admin-thought-list",
     "admin-thought-empty",
@@ -100,9 +119,7 @@ function bindEvents() {
   if (els["admin-dashboard-profile-form"]) {
     els["admin-dashboard-profile-form"].addEventListener("submit", handleProfileSave);
   }
-  if (els["admin-thought-form"]) {
-    els["admin-thought-form"].addEventListener("submit", handleThoughtSubmit);
-  }
+  bindThoughtEvents();
   if (els["admin-refresh"]) {
     els["admin-refresh"].addEventListener("click", refreshDashboard);
   }
@@ -117,6 +134,21 @@ function bindEvents() {
   }
   if (els["admin-request-list"]) {
     els["admin-request-list"].addEventListener("click", handleRequestAction);
+  }
+}
+
+function bindThoughtEvents() {
+  if (els["admin-thought-form"]) {
+    const form = els["admin-thought-form"];
+    form.addEventListener("submit", handleThoughtSubmit);
+    form.addEventListener("keydown", function (event) {
+      if (event.key === "Escape" && editingThought && !thoughtBusy) {
+        event.preventDefault();
+        cancelThoughtEdit();
+      }
+    });
+    els["admin-thought-cancel"].addEventListener("click", cancelThoughtEdit);
+    els["admin-thought-refresh"].addEventListener("click", function () { loadThoughts(); });
   }
   if (els["admin-thought-list"]) {
     els["admin-thought-list"].addEventListener("click", handleThoughtAction);
@@ -182,7 +214,7 @@ async function syncSession(session) {
   if (!supabase || !session) {
     pendingRequests = [];
     allMessages = [];
-    allThoughts = [];
+    resetThoughtStudio();
     messageTotalCount = 0;
     if (els["admin-search"]) els["admin-search"].value = "";
     renderPendingRequests([]);
@@ -203,6 +235,7 @@ async function syncSession(session) {
     return;
   }
 
+  if (thoughtOwnerSession && thoughtOwnerSession !== user.id) resetThoughtStudio();
   currentUser = user;
 
   const adminResult = await supabase
@@ -299,7 +332,6 @@ function showDashboardState(user, adminRow) {
   }
   syncProfileForm(profile);
   setDashboardProfileStatus(profile.displayName && profile.phone ? "Profile ready." : "Add your name and phone to complete the admin identity.", profile.displayName && profile.phone ? "success" : "warning");
-  setThoughtStatus("Thought studio ready.", "");
   setQueueStatus("Request queue ready.", "");
   setDashboardStatus("Inbox ready.", "");
 }
@@ -427,7 +459,7 @@ function forgetPublishableKey() {
   currentAdminRow = null;
   pendingRequests = [];
   allMessages = [];
-  allThoughts = [];
+  resetThoughtStudio();
   messageTotalCount = 0;
   renderPendingRequests([]);
   renderMessages([]);
@@ -486,70 +518,145 @@ async function handleProfileSave(event) {
   setDashboardProfileStatus("Profile saved.", "success");
 }
 
-async function handleThoughtSubmit(event) {
-  event.preventDefault();
-  const form = event.currentTarget;
-  const submit = form.querySelector('button[type="submit"]');
-  const formData = new FormData(form);
-  const body = normalizeThought(formData.get("thought_body"));
-  const isPublished = formData.get("is_published") === "on";
-  const validationError = validateThought(body);
-
-  if (validationError) {
-    setThoughtStatus(validationError, "warning");
-    return;
-  }
-
-  if (!currentUser || !supabase) {
-    setThoughtStatus("Sign in with an approved admin account first.", "warning");
-    return;
-  }
-
-  setButtonState(submit, true, "Saving...");
-  setThoughtStatus("Saving thought...", "");
-
-  const result = await supabase
-    .from(thoughtTableName)
-    .insert({
-      body: body,
-      is_published: isPublished,
-      created_by: currentUser.id,
-      updated_by: currentUser.id
-    });
-
-  setButtonState(submit, false, "Add Thought");
-
-  if (result.error) {
-    setThoughtStatus(result.error.message, "warning");
-    return;
-  }
-
-  form.reset();
-  const checkbox = form.querySelector('input[name="is_published"]');
-  if (checkbox) checkbox.checked = true;
-  setThoughtStatus(isPublished ? "Thought published." : "Thought saved as draft.", "success");
-  await loadThoughts();
+function thoughtBodyInput() {
+  return els["admin-thought-form"].elements.thought_body;
 }
 
-async function loadThoughts() {
-  setThoughtStatus("Refreshing thoughts...", "");
+function setThoughtEditor(thought) {
+  editingThought = thought;
+  const form = els["admin-thought-form"];
+  thoughtBodyInput().value = thought ? thought.body : "";
+  els["admin-thought-editor-label"].textContent = thought
+    ? (thought.is_published ? "Edit published thought" : "Edit draft")
+    : "New thought";
+  form.querySelector('button[type="submit"]').textContent = thought ? "Save Changes" : "Save Draft";
+  els["admin-thought-cancel"].hidden = !thought;
+}
 
-  const result = await supabase
-    .from(thoughtTableName)
-    .select("id, body, is_published, created_at, updated_at")
-    .order("created_at", { ascending: false })
-    .limit(50);
+function resetThoughtStudio() {
+  thoughtLoad++;
+  thoughtOwnerSession = null;
+  allThoughts = [];
+  if (!els["admin-thought-form"]) return;
+  els["admin-thought-controls"].hidden = true;
+  setThoughtEditor(null);
+  renderThoughts([]);
+}
 
-  if (result.error) {
-    allThoughts = [];
-    renderThoughts([]);
-    setThoughtStatus(result.error.message, "warning");
+function focusThoughtAction(id, action) {
+  const target = Array.from(els["admin-thought-list"].querySelectorAll("button")).find(function (button) {
+    return button.dataset.thoughtId === id && button.dataset.thoughtAction === action;
+  });
+  (target || thoughtBodyInput()).focus();
+}
+
+function cancelThoughtEdit() {
+  const id = editingThought && editingThought.id;
+  setThoughtEditor(null);
+  setThoughtStatus("Edit canceled.", "");
+  focusThoughtAction(id, "edit");
+}
+
+async function handleThoughtSubmit(event) {
+  event.preventDefault();
+  if (thoughtBusy || !currentUser || !supabase) return;
+  const body = thoughtBodyInput().value;
+  const validationError = validateThought(body);
+  if (validationError) {
+    setThoughtStatus(validationError, "warning");
+    thoughtBodyInput().focus();
     return;
   }
 
-  allThoughts = result.data || [];
-  renderThoughts(allThoughts);
-  setThoughtStatus(allThoughts.length ? "Thought archive synced." : "No thoughts yet.", allThoughts.length ? "success" : "");
+  const thought = editingThought;
+  await writeThought(thought ? "edit" : "create", thought, body,
+    thought ? "Changes saved." : "Thought saved as draft.");
+}
+
+async function loadThoughts(successMessage) {
+  const request = ++thoughtLoad;
+  const client = supabase;
+  const userId = currentUser && currentUser.id;
+  if (!els["admin-thought-controls"] || !client || !userId) return;
+  const current = () => request === thoughtLoad && client === supabase && currentUser && currentUser.id === userId;
+
+  setThoughtStatus("Refreshing thoughts…", "");
+  try {
+    const access = await client.rpc("is_thought_owner");
+    if (!current()) return;
+    if (access.error) throw access.error;
+    if (access.data !== true) {
+      resetThoughtStudio();
+      setThoughtStatus("Thought Studio is available to the site owner only.", "");
+      return;
+    }
+
+    const thoughts = [];
+    const pageSize = 100;
+    for (let offset = 0; ; offset += pageSize) {
+      const result = await client.from(thoughtTableName)
+        .select("id, body, is_published, created_at, revision")
+        .order("created_at", { ascending: false })
+        .order("id", { ascending: false })
+        .range(offset, offset + pageSize - 1);
+      if (!current()) return;
+      if (result.error) throw result.error;
+      thoughts.push(...result.data);
+      if (result.data.length < pageSize) break;
+    }
+
+    thoughtOwnerSession = userId;
+    els["admin-thought-controls"].hidden = false;
+    allThoughts = thoughts;
+    renderThoughts(thoughts);
+    if (editingThought && !thoughts.some(thought => thought.id === editingThought.id && thought.revision === editingThought.revision)) {
+      setThoughtStatus("This thought changed. Your text is still here. Copy it before canceling and opening the latest version.", "warning");
+    } else {
+      setThoughtStatus(successMessage || (thoughts.length ? "Thought archive ready." : "No thoughts yet."), successMessage ? "success" : "");
+    }
+  } catch (error) {
+    if (current()) setThoughtStatus((successMessage ? successMessage + " " : "") + "Could not load the archive. " + error.message, "warning");
+  }
+}
+
+async function writeThought(operation, thought, body, successMessage, actionButton) {
+  const client = supabase;
+  const userId = currentUser.id;
+  const current = () => supabase === client && currentUser && currentUser.id === userId;
+  const form = els["admin-thought-form"];
+  const controls = Array.from(els["admin-thought-controls"].querySelectorAll("button, textarea"));
+  thoughtBusy = true;
+  controls.forEach(control => { control.disabled = true; });
+  setThoughtStatus("Saving thought…", "");
+  let saved = false;
+  try {
+    const result = await client.rpc("write_thought", {
+      operation,
+      thought_id: thought ? thought.id : null,
+      expected_revision: thought ? thought.revision : null,
+      thought_body: body
+    });
+    if (!current()) return;
+    if (result.error) throw result.error;
+    saved = true;
+    if (operation === "create" || operation === "edit") setThoughtEditor(null);
+    await loadThoughts(successMessage);
+  } catch (error) {
+    if (current()) {
+      setThoughtStatus(error.code === "PT409"
+        ? "This thought changed or was deleted. Your text is still here. Refresh the archive before trying again."
+        : error.message || "Could not save the thought. Your text is still here.", "warning");
+    }
+  } finally {
+    thoughtBusy = false;
+    controls.forEach(control => { control.disabled = false; });
+    if (current()) {
+      if (saved && thought) focusThoughtAction(thought.id, operation === "edit" ? "edit" : "toggle");
+      else if (actionButton && !saved) actionButton.focus();
+      else if (saved) thoughtBodyInput().focus();
+      else form.querySelector('button[type="submit"]').focus();
+    }
+  }
 }
 
 function renderThoughts(thoughts) {
@@ -578,9 +685,10 @@ function renderThoughtCard(thought) {
       '</div>' +
       '<span class="tag-pill">' + statusLabel + '</span>' +
     '</div>' +
-    '<div class="admin-message-copy">' + body + '</div>' +
+    '<div class="admin-message-copy thought-text">' + body + '</div>' +
     '<div class="admin-thought-actions">' +
-      '<button class="btn btn-outline" type="button" data-thought-action="toggle" data-thought-id="' + thoughtId + '" data-thought-published="' + (thought.is_published ? 'true' : 'false') + '">' + (thought.is_published ? 'Unpublish' : 'Publish') + '</button>' +
+      '<button class="btn btn-outline" type="button" data-thought-action="edit" data-thought-id="' + thoughtId + '">Edit</button>' +
+      '<button class="btn btn-outline" type="button" data-thought-action="toggle" data-thought-id="' + thoughtId + '">' + (thought.is_published ? 'Unpublish' : 'Publish') + '</button>' +
       '<button class="btn btn-outline" type="button" data-thought-action="delete" data-thought-id="' + thoughtId + '">Delete</button>' +
     '</div>' +
   '</article>';
@@ -588,38 +696,37 @@ function renderThoughtCard(thought) {
 
 async function handleThoughtAction(event) {
   const button = event.target.closest("button[data-thought-action]");
-  if (!button || !supabase || !currentUser) return;
+  if (!button || thoughtBusy || !supabase || !currentUser) return;
 
-  const action = button.getAttribute("data-thought-action");
-  const thoughtId = button.getAttribute("data-thought-id");
-  const published = button.getAttribute("data-thought-published") === "true";
-  if (!action || !thoughtId) return;
+  const thought = allThoughts.find(item => item.id === button.dataset.thoughtId);
+  if (!thought) return;
+  const action = button.dataset.thoughtAction;
 
-  setButtonState(button, true, action === "delete" ? "Deleting..." : published ? "Unpublishing..." : "Publishing...");
-  setThoughtStatus(action === "delete" ? "Deleting thought..." : published ? "Unpublishing thought..." : "Publishing thought...", "");
-
-  let result;
-  if (action === "delete") {
-    result = await supabase.from(thoughtTableName).delete().eq("id", thoughtId);
-  } else {
-    result = await supabase
-      .from(thoughtTableName)
-      .update({
-        is_published: !published,
-        updated_at: new Date().toISOString(),
-        updated_by: currentUser.id
-      })
-      .eq("id", thoughtId);
-  }
-
-  if (result.error) {
-    setButtonState(button, false, action === "delete" ? "Delete" : published ? "Unpublish" : "Publish");
-    setThoughtStatus(result.error.message, "warning");
+  if (action === "edit") {
+    if (editingThought && editingThought.id === thought.id) {
+      thoughtBodyInput().focus();
+      return;
+    }
+    if (thoughtBodyInput().value !== (editingThought ? editingThought.body : "")) {
+      setThoughtStatus("Save or clear your current text before opening another thought.", "warning");
+      thoughtBodyInput().focus();
+      return;
+    }
+    setThoughtEditor(thought);
+    thoughtBodyInput().focus();
+    setThoughtStatus("Editing thought.", "");
     return;
   }
 
-  setThoughtStatus(action === "delete" ? "Thought deleted." : !published ? "Thought published." : "Thought moved to draft.", "success");
-  await loadThoughts();
+  if (editingThought && editingThought.id === thought.id) {
+    setThoughtStatus("Save or cancel this edit before changing its publication or deleting it.", "warning");
+    return;
+  }
+
+  if (action === "delete" && !window.confirm("Permanently delete this thought? This cannot be undone.")) return;
+  const operation = action === "delete" ? "delete" : thought.is_published ? "unpublish" : "publish";
+  const messages = { delete: "Thought deleted.", unpublish: "Thought moved to drafts.", publish: "Thought published." };
+  await writeThought(operation, thought, null, messages[operation], button);
 }
 
 function buildProfileMetadata(displayName, phone, existing) {
@@ -644,10 +751,6 @@ function normalizeEmail(value) {
   return String(value || "").trim().toLowerCase();
 }
 
-function normalizeThought(value) {
-  return String(value || "").replace(/\s+/g, " ").trim().slice(0, 480);
-}
-
 function validateRequestInput(displayName, phone, email) {
   return validateProfileInput(displayName, phone) || validateEmail(email);
 }
@@ -664,11 +767,11 @@ function validateProfileInput(displayName, phone) {
 }
 
 function validateThought(value) {
-  if (value.length < 12) {
+  if (Array.from(value.trim()).length < 12) {
     return "Write a thought with at least 12 characters.";
   }
-  if (value.length > 480) {
-    return "Keep each thought under 480 characters.";
+  if (Array.from(value).length > 480) {
+    return "Keep each thought at 480 characters or fewer.";
   }
   return "";
 }
@@ -707,7 +810,7 @@ async function signOut() {
   currentAdminRow = null;
   pendingRequests = [];
   allMessages = [];
-  allThoughts = [];
+  resetThoughtStudio();
   messageTotalCount = 0;
   if (els["admin-search"]) els["admin-search"].value = "";
   renderPendingRequests([]);
