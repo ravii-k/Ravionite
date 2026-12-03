@@ -1,4 +1,10 @@
+const isPreview = require("../is-preview");
+
 exports.handler = async function (event) {
+  if (isPreview(event)) {
+    return json(503, { error: "Live data is unavailable on this preview." });
+  }
+
   if (event.httpMethod === "OPTIONS") {
     return {
       statusCode: 200,

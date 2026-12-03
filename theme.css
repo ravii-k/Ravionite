@@ -2185,14 +2185,6 @@ body.page-research .featured-wrap {
   margin-top: 18px;
 }
 
-.admin-thought-meta {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  flex-wrap: wrap;
-}
-
 .admin-thought-list {
   display: grid;
   gap: 14px;
@@ -2545,4 +2537,9 @@ body.page-research .featured-wrap {
   #projects .card-icon > span,
   #projects .detail-card { transition: none; }
   #projects .detail-card:hover { transform: none; }
+}
+
+.thought-text {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
 }

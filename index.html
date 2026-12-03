@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&amp;family=DM+Mono:wght@300;400;500&amp;family=Figtree:wght@300;400;500;600&amp;display=swap" rel="stylesheet">
-<link rel="stylesheet" href="./theme.css?v=20261202-ui">
+<link rel="stylesheet" href="./theme.css?v=20261203-thoughts">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/ScrollTrigger.min.js"></script>
@@ -240,9 +240,10 @@
       </p>
     </div>
 
+    <p class="contact-status" id="thoughts-status" role="status">Loading notes…</p>
     <div class="quote-grid" id="thoughts-grid"></div>
     <div class="thoughts-actions">
-      <button class="btn btn-outline" id="thoughts-toggle" type="button" hidden>See More Thoughts</button>
+      <button class="btn btn-outline" id="thoughts-toggle" type="button" aria-controls="thoughts-grid" aria-expanded="false" hidden>See More Thoughts</button>
     </div>
   </section>
 
@@ -327,7 +328,7 @@
   <div class="footer-copy">Delhi, India / 2026</div>
 </footer>
 
-<script src="./theme.js?v=20261202-ui"></script>
+<script src="./theme.js?v=20261203-thoughts"></script>
 <script>
 const homeMarqueeItems = [
   { name: "Prompt Engineer", tag: "Primary practice", icon: "PE", bg: "rgba(123,47,255,0.15)", border: "rgba(123,47,255,0.3)" },
@@ -370,14 +371,6 @@ document.addEventListener("DOMContentLoaded", function () {
   }, 1300);
 });
 
-window.RavioniteThoughtsSeed = [
-  "Every system I build is a theory about how the world should work. The code is just the argument made concrete. Debugging is often just revising your beliefs.",
-  "AI does not think. It reflects. The quality of what it gives you is proportional to the quality of what you bring. The prompt is the mind.",
-  "Arjun exists more completely in 80,000 words than most people I will ever meet. Fiction is not escape from truth. It is a way of getting more precise about it.",
-  "Design is the conversation between intent and constraint. The most elegant solutions are the ones where you cannot quite tell which side won.",
-  "Some places resist being reduced into language. That resistance is sometimes the reason a novel has to exist.",
-  "There are builders who build to ship, and builders who build to think. The best ones know which mode they are in and do not confuse the two."
-];
 </script>
 </body>
 </html>

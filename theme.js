@@ -1247,23 +1247,22 @@
     var toggle = document.getElementById("thoughts-toggle");
     if (!grid) return;
 
+    var status = document.getElementById("thoughts-status");
     var stopReveals;
     var expanded = false;
-    var seed = Array.isArray(window.RavioniteThoughtsSeed) ? window.RavioniteThoughtsSeed.slice() : [];
-    var thoughts = seed.map(function (body, index) {
-      return { id: "seed-" + index, body: body };
-    });
+    var thoughts = [];
 
     function render() {
       var visible = expanded ? thoughts : thoughts.slice(0, 4);
       if (stopReveals) stopReveals();
       grid.innerHTML = visible.map(function (thought) {
-        return '<div class="quote-card" data-reveal><div class="quote-text">' + escapeHtml(thought.body || "") + '</div></div>';
+        return '<div class="quote-card" data-reveal><div class="quote-text thought-text">' + escapeHtml(thought.body) + '</div></div>';
       }).join("");
 
       stopReveals = setupReveal(grid);
       if (toggle) {
         toggle.hidden = thoughts.length <= 4;
+        toggle.setAttribute("aria-expanded", String(expanded));
         toggle.textContent = expanded ? "Show Fewer Thoughts" : "See More Thoughts";
       }
     }
@@ -1275,15 +1274,16 @@
       });
     }
 
-    render();
-
     callPublicGateway("latest_thoughts", { limit: 12 }).then(function (payload) {
-      var next = payload && Array.isArray(payload.thoughts) ? payload.thoughts : [];
-      if (!next.length) return;
-      thoughts = next;
+      if (!payload || !Array.isArray(payload.thoughts)) throw new Error("Invalid notes feed");
+      thoughts = payload.thoughts;
       render();
+      if (status) {
+        status.textContent = thoughts.length ? "" : "No published notes yet.";
+        status.hidden = thoughts.length > 0;
+      }
     }).catch(function () {
-      // Keep the locally rendered notes when the gateway is unavailable.
+      if (status) status.textContent = "Notes are temporarily unavailable. Try reloading the page.";
     });
   }
 
