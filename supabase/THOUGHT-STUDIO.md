@@ -1,11 +1,10 @@
 # Thought Studio release
 
-Apply the owner migration only after review, using a trusted database operator
-and the intended Supabase project. This migration expects the existing
-`public.thoughts` table from `supabase-admin.sql`. Preserve a backup and verify
-the row count and publication states before and after applying the migration.
-Apply the migration once. The legacy SQL contains seed and policy setup for
-the old studio and should not be rerun against an existing site.
+The owner migration requires the existing `public.thoughts` table from
+`supabase-admin.sql`. Back up the intended Supabase project and record the
+number of draft and published rows before applying it. Verify both counts
+afterward. The legacy setup SQL seeds thoughts and recreates the old policies.
+Leave it out of this release on an existing site.
 
 The migration leaves the owner binding empty. Obtain Ravi's exact Auth user UUID
 from the intended project's Authentication users list and verify that the
@@ -26,16 +25,19 @@ Thought writes go through the authenticated RPC and use revision checks for
 edits, publication changes and deletion. Existing rows keep their publication
 status and authorship. New rows start as drafts.
 
-Coordinate the database migration and binding with the website release. The
-old studio's direct table mutations will be denied once the migration applies,
-and the new studio requires the new RPCs. Deploy the updated `public-site-gateway` Edge Function first. It can serve the
-existing published-only query until the migration creates the view. Then apply
-the migration, provision the binding, and release the website. After migration,
-the gateway's service role can read the published projection and has no access
-to the underlying thoughts table. Verify that the private schema remains
-outside Supabase's exposed schemas and the API schema cache sees the new view
-and both public RPCs. Verify owner and non-owner behavior in staging first.
-Netlify previews leave their public gateway and vault disconnected from live
-data. The PR preview links from Notes to `/thought-review`, which uses
-fictional notes stored in each reviewer’s browser. The review surface and its
-fixture modules return 404 on production.
+## Release order
+
+1. Verify the steps below in staging with the owner and a second approved admin.
+2. Deploy the updated `public-site-gateway` Edge Function. Before the migration,
+   it still serves Notes through the existing published-only query.
+3. Apply the migration and provision the owner binding. The old Studio loses
+   direct table writes at this point. Verify that the private schema stays out
+   of Supabase's exposed schemas and that the API schema cache contains the
+   published view and both public RPCs.
+4. Release the website. Check that only the owner can read drafts or write
+   thoughts, that the public feed shows only published notes, and that other
+   approved admins retain access to requests and the inbox.
+
+In Netlify PR previews, follow the link from Notes to `/thought-review`.
+Fictional notes and edits stay in that browser. The preview has no access to
+the live gateway or vault, and the review route returns 404 on production.

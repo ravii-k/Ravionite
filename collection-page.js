@@ -82,39 +82,6 @@
     setText("workflowCopyBtn", workflow.copyButtonLabel);
   }
 
-  function updateButtonState(button, idleLabel, successLabel) {
-    button.textContent = successLabel;
-    button.classList.add("copied");
-    window.setTimeout(function () {
-      button.textContent = idleLabel;
-      button.classList.remove("copied");
-    }, 1800);
-  }
-
-  function buildPromptCards(prompts, reader) {
-    var grid = document.getElementById("promptsGrid");
-    if (!grid) return;
-
-    prompts.forEach(function (prompt) {
-      var card = document.createElement("div");
-      card.className = "prompt-card";
-      card.setAttribute("data-reveal", "");
-      card.innerHTML =
-        '<div class="prompt-num">' + prompt.num + "</div>" +
-        '<div class="prompt-tag">' + prompt.tag + "</div>" +
-        '<div class="prompt-title">' + prompt.title + "</div>" +
-        '<div class="prompt-desc">' + prompt.desc + "</div>" +
-        '<div class="prompt-divider"></div>' +
-        '<div class="prompt-how-label">How to use</div>' +
-        '<div class="prompt-how">' + prompt.howTo + "</div>" +
-        '<button class="copy-btn" type="button">Copy Prompt</button>';
-
-      reader.bindCard(card, prompt);
-
-      grid.appendChild(card);
-    });
-  }
-
   function initCollectionPage() {
     var config = window.collectionConfig;
     if (!config) return;
@@ -145,29 +112,11 @@
     setText("promptCopy", config.promptSection.copy);
 
     renderSteps(config.steps);
-    buildPromptCards(config.prompts, NexusTheme.setupPromptReader());
+    NexusTheme.renderPromptCards(config.prompts);
     setWorkflow(config.workflow);
 
-    document.getElementById("collectionPrimaryCta").setAttribute("href", "#prompts");
-    document.getElementById("collectionQuickCopy").addEventListener("click", function () {
-      NexusTheme.copyText(config.prompts[config.hero.quickCopyIndex].prompt).then(function () {
-        updateButtonState(
-          document.getElementById("collectionQuickCopy"),
-          config.hero.quickCopyLabel,
-          "Copied!"
-        );
-      });
-    });
-
-    document.getElementById("workflowCopyBtn").addEventListener("click", function () {
-      NexusTheme.copyText(config.prompts[config.workflow.copyIndex].prompt).then(function () {
-        updateButtonState(
-          document.getElementById("workflowCopyBtn"),
-          config.workflow.copyButtonLabel,
-          "Copied!"
-        );
-      });
-    });
+    NexusTheme.bindPromptCopy("collectionQuickCopy", config.prompts[config.hero.quickCopyIndex].prompt);
+    NexusTheme.bindPromptCopy("workflowCopyBtn", config.prompts[config.workflow.copyIndex].prompt);
 
     document.getElementById("ctaTitle").innerHTML = config.cta.title;
     setText("ctaSub", config.cta.subtitle);
@@ -188,12 +137,7 @@
     NexusTheme.setupReveal();
     animateStats(config.stats);
 
-    window.setTimeout(function () {
-      document.getElementById("workflow-progress").style.width = "100%";
-      NexusTheme.animateNumber("workflow-fill", 0, 100, 1400, function (value) {
-        return value + "%";
-      });
-    }, 900);
+    NexusTheme.animateWorkflowProgress();
   }
 
   document.addEventListener("DOMContentLoaded", initCollectionPage);

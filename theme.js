@@ -292,6 +292,57 @@
     }
   }
 
+  function renderPromptCards(prompts) {
+    var grid = document.getElementById("promptsGrid");
+    if (!grid) return;
+
+    var reader = setupPromptReader();
+    prompts.forEach(function (prompt) {
+      var card = document.createElement("div");
+      card.className = "prompt-card";
+      card.setAttribute("data-reveal", "");
+      card.innerHTML =
+        '<div class="prompt-num">' + prompt.num + "</div>" +
+        '<div class="prompt-tag">' + prompt.tag + "</div>" +
+        '<div class="prompt-title">' + prompt.title + "</div>" +
+        '<div class="prompt-desc">' + prompt.desc + "</div>" +
+        '<div class="prompt-divider"></div>' +
+        '<div class="prompt-how-label">How to use</div>' +
+        '<div class="prompt-how">' + prompt.howTo + "</div>" +
+        '<button class="copy-btn" type="button">Copy Prompt</button>';
+
+      reader.bindCard(card, prompt);
+
+      grid.appendChild(card);
+    });
+  }
+
+  function bindPromptCopy(id, text) {
+    var button = document.getElementById(id);
+    var idleLabel = button.textContent;
+    var reset;
+    button.addEventListener("click", function () {
+      copyText(text).then(function () {
+        window.clearTimeout(reset);
+        button.textContent = "Copied!";
+        button.classList.add("copied");
+        reset = window.setTimeout(function () {
+          button.textContent = idleLabel;
+          button.classList.remove("copied");
+        }, 1800);
+      });
+    });
+  }
+
+  function animateWorkflowProgress() {
+    window.setTimeout(function () {
+      document.getElementById("workflow-progress").style.width = "100%";
+      animateNumber("workflow-fill", 0, 100, 1400, function (value) {
+        return value + "%";
+      });
+    }, 900);
+  }
+
   function setupPromptReader() {
     var dialog = document.getElementById("overlay");
     var panel = dialog.querySelector(".overlay-card");
@@ -1310,6 +1361,9 @@
     setupReveal: setupReveal,
     setupProjects: setupProjects,
     setupPromptReader: setupPromptReader,
+    renderPromptCards: renderPromptCards,
+    bindPromptCopy: bindPromptCopy,
+    animateWorkflowProgress: animateWorkflowProgress,
     setupContactForm: setupContactForm,
     setupThoughtArchive: setupThoughtArchive,
     setupSampleChapterAccess: setupSampleChapterAccess,

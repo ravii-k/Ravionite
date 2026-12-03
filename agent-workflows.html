@@ -193,8 +193,8 @@
   </div>
 </dialog>
 
-<script src="./theme.js?v=20261202-ui"></script>
-<script src="./collection-page.js?v=20261202-ui"></script>
+<script src="./theme.js?v=20261203-clarity"></script>
+<script src="./collection-page.js?v=20261203-clarity"></script>
 <script>
 window.collectionConfig = {
   metaTitle: "Agent Workflows - Ravionite",
@@ -211,7 +211,7 @@ window.collectionConfig = {
       { text: "For Reliable" },
       { text: "LLM Systems.", gradient: true }
     ],
-    subtitle: "A prompt collection for routing, orchestration, tool contracts, evaluator loops, and clean handoffs. Built for serious agentic systems where legibility matters as much as capability.",
+    subtitle: "Six prompts for routing a task, defining tool inputs and outputs, assigning work, checking results, and handing work over.",
     primaryCtaLabel: "Explore All 6",
     quickCopyLabel: "Copy Prompt 01",
     quickCopyIndex: 0
@@ -224,7 +224,7 @@ window.collectionConfig = {
   intro: {
     label: "Before You Build",
     title: "Start simple, then add orchestration only where it pays for itself.",
-    copy: "The most reliable agent systems are usually the ones that know when not to be elaborate. Use these prompts to make decomposition explicit, keep tool contracts tight, and force evaluation back into the loop."
+    copy: "Start with the deliverable and the checks it must pass. Add workers when the task has independent parts, and give each worker a clear brief."
   },
   warning: {
     title: "Do Not Reach For Multi-Agent Structure By Default",
@@ -239,8 +239,8 @@ window.collectionConfig = {
   ],
   promptSection: {
     label: "The Toolkit",
-    title: "Six prompts for real agent workflows.",
-    copy: "These are structured for clarity, decomposition, and reliability. They are especially useful when you are moving from single prompts to multi-step systems."
+    title: "Six prompts for building agent workflows",
+    copy: "Use the router to choose an execution plan. Use the tool contract, evaluator, and handoff prompts where the plan needs them."
   },
   workflow: {
     label: "Suggested Order",
@@ -258,7 +258,7 @@ window.collectionConfig = {
   },
   cta: {
     title: "Build agents that stay<br><span class='gradient-text'>legible.</span>",
-    subtitle: "The point is not complexity. The point is reliable structure, measurable output quality, and systems that can survive revision.",
+    subtitle: "Write down what each step receives, what it returns, and how you’ll check the result.",
     primaryLabel: "Re-open The Toolkit"
   },
   prompts: [

@@ -57,7 +57,7 @@
       </h1>
 
       <p class="hero-sub">
-        Public users can request access here. Approved admins can sign in, review the queue, approve or delete requests, and read contact messages from one protected surface without keeping live keys in the repo.
+        Request admin access or sign in to review requests and read contact messages. The site owner can also manage Notes here.
       </p>
 
       <div class="hero-actions">
@@ -70,9 +70,9 @@
   <section class="section admin-shell" id="auth">
     <div class="section-header" data-reveal>
       <div class="section-label">Private Inbox</div>
-      <h2 class="section-title">Separate public requests from actual admin sessions.</h2>
+      <h2 class="section-title">Admin access</h2>
       <p class="section-sub">
-        The public form only creates a request. It does not create a login immediately. A real admin account is created or invited only after an approved admin reviews that request.
+        An approved admin reviews each request before access is granted.
       </p>
     </div>
 
@@ -81,7 +81,7 @@
         <div class="card-kicker">Access Layer</div>
         <h3 class="admin-panel-title">Request access or sign in.</h3>
         <p class="detail-copy">
-          New users submit a request with name, phone, and email. Existing approved admins sign in with their saved publishable key, email, and password to manage the queue and inbox.
+          If you already have access, use the sign-in form. Otherwise, send a request with your name, phone, and email.
         </p>
 
         <div class="dual-grid admin-auth-grid">
@@ -122,7 +122,7 @@
             <div class="card-kicker">Sign In</div>
             <h4 class="card-title">Open the operations vault</h4>
             <p class="detail-copy">
-              Authenticated Session, Admin Profile, Pending Requests, and Search Inbox stay hidden until an approved session is verified. Your publishable key stays in this browser only.
+              Use your Supabase publishable key, email, and password. The vault checks that your account has admin access.
             </p>
 
             <form class="admin-auth-form" id="admin-login-form">
@@ -130,7 +130,7 @@
                 <span class="field-label">Publishable Key</span>
                 <input class="contact-input" type="password" name="publishable_key" id="admin-publishable-key" placeholder="sb_publishable_..." autocomplete="off" required>
               </label>
-              <div class="muted-note admin-inline-note">Stored locally in this browser. It is no longer shipped inside the repository.</div>
+              <div class="muted-note admin-inline-note">This browser saves the publishable key for your next sign-in.</div>
               <label class="field-wrap">
                 <span class="field-label">Email</span>
                 <input class="contact-input" type="email" name="email" placeholder="you@example.com" maxlength="160" autocomplete="email" required>
@@ -205,7 +205,7 @@
           <div class="admin-profile-shell">
             <div class="field-label">Admin Profile</div>
             <p class="detail-copy">
-              Keep the approved admin identity current here. This updates your visible name and phone for the admin surface.
+              Update the name and phone number shown in your admin profile.
             </p>
 
             <form class="admin-profile-form" id="admin-dashboard-profile-form">
@@ -229,7 +229,7 @@
           <div class="admin-thought-shell">
             <div class="field-label">Thought Studio</div>
             <p class="detail-copy">
-              Write short thoughts here after you sign in. The latest four published thoughts appear on the main landing page, and visitors can expand the archive from there.
+              Save a draft to keep it private. Publish it when you’re ready for it to appear in Notes. The homepage shows the latest four published notes first.
             </p>
 
             <div id="admin-thought-controls" hidden>

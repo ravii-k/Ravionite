@@ -193,8 +193,8 @@
   </div>
 </dialog>
 
-<script src="./theme.js?v=20261202-ui"></script>
-<script src="./collection-page.js?v=20261202-ui"></script>
+<script src="./theme.js?v=20261203-clarity"></script>
+<script src="./collection-page.js?v=20261203-clarity"></script>
 <script>
 window.collectionConfig = {
   metaTitle: "Memory Systems - Ravionite",
@@ -211,7 +211,7 @@ window.collectionConfig = {
       { text: "For Stateful" },
       { text: "AI Work.", gradient: true }
     ],
-    subtitle: "A prompt collection for designing what an AI system should remember, when it should update memory, how memory should be typed, and how to prevent drift.",
+    subtitle: "Six prompts for deciding what an AI assistant should remember, how it should store it, and when it should update or forget it.",
     primaryCtaLabel: "Explore All 6",
     quickCopyLabel: "Copy Prompt 01",
     quickCopyIndex: 0
@@ -223,8 +223,8 @@ window.collectionConfig = {
   ],
   intro: {
     label: "Before You Store",
-    title: "Memory is a system design problem, not just a longer context window.",
-    copy: "The useful question is never should this be remembered in the abstract. The useful question is what kind of memory this is, when it should be updated, and whether it helps future work more than it harms it."
+    title: "Decide what belongs in memory",
+    copy: "A task’s current state, a standing preference, and a record of a past event each need different rules for storage and updates."
   },
   warning: {
     title: "Do Not Save Everything",
@@ -239,8 +239,8 @@ window.collectionConfig = {
   ],
   promptSection: {
     label: "The Toolkit",
-    title: "Six prompts for building memory that actually helps.",
-    copy: "These prompts work for agent systems, long-running assistants, and any workflow where the model has to carry useful state across sessions without becoming confused."
+    title: "Six prompts for managing memory",
+    copy: "Use these prompts to classify memory, extract preferences, summarize past sessions, write playbooks, or audit saved records."
   },
   workflow: {
     label: "Suggested Order",
@@ -258,7 +258,7 @@ window.collectionConfig = {
   },
   cta: {
     title: "Store less, remember<br><span class='gradient-text'>better.</span>",
-    subtitle: "The goal is not maximum retention. The goal is future usefulness with minimal drift, confusion, and privacy risk.",
+    subtitle: "Keep information that will help in a future session. Review it for conflicts and remove it when it’s stale or no longer needed.",
     primaryLabel: "Re-open The Toolkit"
   },
   prompts: [
