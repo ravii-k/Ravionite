@@ -317,21 +317,42 @@
     });
   }
 
-  function bindPromptCopy(id, text) {
-    var button = document.getElementById(id);
+  function bindCopyFeedback(button, getText) {
     var idleLabel = button.textContent;
-    var reset;
-    button.addEventListener("click", function () {
-      copyText(text).then(function () {
-        window.clearTimeout(reset);
-        button.textContent = "Copied!";
-        button.classList.add("copied");
-        reset = window.setTimeout(function () {
-          button.textContent = idleLabel;
-          button.classList.remove("copied");
-        }, 1800);
-      });
+    var attempt = 0;
+    var timer;
+
+    function resetLabel() {
+      window.clearTimeout(timer);
+      button.textContent = idleLabel;
+      button.classList.remove("copied");
+    }
+
+    button.addEventListener("click", async function () {
+      var current = ++attempt;
+      var copied = false;
+      try {
+        await copyText(getText());
+        copied = true;
+      } catch (_error) {
+        // Keep the prompt available for manual copying.
+      }
+
+      if (current !== attempt) return;
+      window.clearTimeout(timer);
+      button.textContent = copied ? "Copied!" : "Copy failed";
+      button.classList.toggle("copied", copied);
+      timer = window.setTimeout(resetLabel, 1800);
     });
+
+    return function reset() {
+      attempt++;
+      resetLabel();
+    };
+  }
+
+  function bindPromptCopy(id, text) {
+    bindCopyFeedback(document.getElementById(id), function () { return text; });
   }
 
   function animateWorkflowProgress() {
@@ -353,21 +374,7 @@
     var animation;
     var closing = false;
     var previousOverflow;
-    var copyTimer;
-
-    function copy(button, text, label) {
-      NexusTheme.copyText(text).then(function () {
-        if (button === copyButton && (!dialog.open || prompt.prompt !== text)) return;
-        button.textContent = "Copied!";
-        button.classList.add("copied");
-        if (button === copyButton) window.clearTimeout(copyTimer);
-        var timer = window.setTimeout(function () {
-          button.textContent = label;
-          button.classList.remove("copied");
-        }, 1800);
-        if (button === copyButton) copyTimer = timer;
-      });
-    }
+    var resetCopyFeedback = bindCopyFeedback(copyButton, function () { return prompt.prompt; });
 
     function origin() {
       var from = trigger.closest(".prompt-card").getBoundingClientRect();
@@ -386,9 +393,6 @@
       document.getElementById("overlayTitle").textContent = item.title;
       document.getElementById("overlayDesc").textContent = item.desc;
       document.getElementById("overlayPrompt").textContent = item.prompt;
-      window.clearTimeout(copyTimer);
-      copyButton.textContent = "Copy Full Prompt";
-      copyButton.classList.remove("copied");
       previousOverflow = document.body.style.overflow;
       dialog.showModal();
       document.body.style.overflow = "hidden";
@@ -412,6 +416,7 @@
     function close() {
       if (!dialog.open || closing) return;
       closing = true;
+      resetCopyFeedback();
       var style = getComputedStyle(panel);
       var start = { opacity: style.opacity, transform: style.transform };
       if (animation) animation.cancel();
@@ -439,7 +444,6 @@
       if (event.target === dialog) close();
     });
     closeButton.addEventListener("click", close);
-    copyButton.addEventListener("click", function () { copy(copyButton, prompt.prompt, "Copy Full Prompt"); });
 
     return {
       bindCard: function (card, item) {
@@ -451,7 +455,7 @@
         read.setAttribute("aria-haspopup", "dialog");
         card.appendChild(read);
         var copyButton = card.querySelector(".copy-btn");
-        copyButton.addEventListener("click", function () { copy(copyButton, item.prompt, "Copy Prompt"); });
+        bindCopyFeedback(copyButton, function () { return item.prompt; });
         card.addEventListener("click", function (event) {
           if (event.target !== copyButton) open(read, item);
         });
@@ -1131,32 +1135,30 @@
     };
   }
 
-  function copyText(text) {
+  async function copyText(text) {
     if (navigator.clipboard && window.isSecureContext) {
       return navigator.clipboard.writeText(text);
     }
 
-    return new Promise(function (resolve, reject) {
-      var input = document.createElement("textarea");
-      input.value = text;
-      input.setAttribute("readonly", "");
-      input.style.position = "fixed";
-      input.style.opacity = "0";
-      input.style.pointerEvents = "none";
-      document.body.appendChild(input);
-      input.focus();
-      input.select();
+    var previousFocus = document.activeElement;
+    var container = previousFocus && previousFocus.closest("dialog[open]");
+    var input = document.createElement("textarea");
+    input.value = text;
+    input.readOnly = true;
+    input.style.position = "fixed";
+    input.style.opacity = "0";
+    input.style.pointerEvents = "none";
+    (container || document.body).appendChild(input);
 
-      try {
-        var ok = document.execCommand("copy");
-        document.body.removeChild(input);
-        if (!ok) throw new Error("Copy command failed");
-        resolve();
-      } catch (error) {
-        document.body.removeChild(input);
-        reject(error);
-      }
-    });
+    try {
+      input.focus({ preventScroll: true });
+      input.select();
+      if (!document.execCommand("copy")) throw new Error("Copy command failed");
+    } finally {
+      var restoreFocus = document.activeElement === input && previousFocus && previousFocus.isConnected;
+      input.remove();
+      if (restoreFocus) previousFocus.focus({ preventScroll: true });
+    }
   }
 
   function escapeHtml(value) {
