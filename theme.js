@@ -1274,7 +1274,21 @@
       });
     }
 
-    callPublicGateway("latest_thoughts", { limit: 12 }).then(function (payload) {
+    var feed = /^deploy-preview-\d+--ravionite\.netlify\.app$/.test(window.location.hostname)
+      ? import("/.netlify/functions/thought-review?asset=fixtures").then(function (review) {
+        var explanation = document.createElement("p");
+        explanation.className = "contact-status";
+        explanation.append("Sample Notes for this preview. ");
+        var link = document.createElement("a");
+        link.href = "/thought-review";
+        link.textContent = "Open Thought Studio review";
+        explanation.append(link);
+        grid.before(explanation);
+        return { thoughts: review.publishedThoughts() };
+      })
+      : callPublicGateway("latest_thoughts", { limit: 12 });
+
+    feed.then(function (payload) {
       if (!payload || !Array.isArray(payload.thoughts)) throw new Error("Invalid notes feed");
       thoughts = payload.thoughts;
       render();

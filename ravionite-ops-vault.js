@@ -1,4 +1,4 @@
-import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm";
+let createClient;
 
 const storageKey = "ravionite.admin.publishable_key";
 const projectUrl = (window.__RAVIONITE_CONFIG__ && window.__RAVIONITE_CONFIG__.supabaseUrl) || document.documentElement.dataset.supabaseUrl || "";
@@ -24,13 +24,24 @@ let currentAdminRow = null;
 
 const els = {};
 
-document.addEventListener("DOMContentLoaded", function () {
+document.addEventListener("DOMContentLoaded", async function () {
+  if (!document.getElementById("admin-login-form")) return;
+  ({ createClient } = await import("https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm"));
   cacheElements();
   bootTheme();
   bindEvents();
   hydratePublishableKey();
   bootClientFromStorage();
 });
+
+export function startThoughtReview(client) {
+  if (!document.getElementById("thought-review") || document.getElementById("admin-login-form")) return;
+  cacheElements();
+  bindThoughtEvents();
+  supabase = client;
+  currentUser = { id: "browser-fixture" };
+  return loadThoughts();
+}
 
 function cacheElements() {
   [
@@ -108,18 +119,7 @@ function bindEvents() {
   if (els["admin-dashboard-profile-form"]) {
     els["admin-dashboard-profile-form"].addEventListener("submit", handleProfileSave);
   }
-  if (els["admin-thought-form"]) {
-    const form = els["admin-thought-form"];
-    form.addEventListener("submit", handleThoughtSubmit);
-    form.addEventListener("keydown", function (event) {
-      if (event.key === "Escape" && editingThought && !thoughtBusy) {
-        event.preventDefault();
-        cancelThoughtEdit();
-      }
-    });
-    els["admin-thought-cancel"].addEventListener("click", cancelThoughtEdit);
-    els["admin-thought-refresh"].addEventListener("click", function () { loadThoughts(); });
-  }
+  bindThoughtEvents();
   if (els["admin-refresh"]) {
     els["admin-refresh"].addEventListener("click", refreshDashboard);
   }
@@ -134,6 +134,21 @@ function bindEvents() {
   }
   if (els["admin-request-list"]) {
     els["admin-request-list"].addEventListener("click", handleRequestAction);
+  }
+}
+
+function bindThoughtEvents() {
+  if (els["admin-thought-form"]) {
+    const form = els["admin-thought-form"];
+    form.addEventListener("submit", handleThoughtSubmit);
+    form.addEventListener("keydown", function (event) {
+      if (event.key === "Escape" && editingThought && !thoughtBusy) {
+        event.preventDefault();
+        cancelThoughtEdit();
+      }
+    });
+    els["admin-thought-cancel"].addEventListener("click", cancelThoughtEdit);
+    els["admin-thought-refresh"].addEventListener("click", function () { loadThoughts(); });
   }
   if (els["admin-thought-list"]) {
     els["admin-thought-list"].addEventListener("click", handleThoughtAction);

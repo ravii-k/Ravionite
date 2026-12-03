@@ -36,4 +36,6 @@ to the underlying thoughts table. Verify that the private schema remains
 outside Supabase's exposed schemas and the API schema cache sees the new view
 and both public RPCs. Verify owner and non-owner behavior in staging first.
 Netlify previews leave their public gateway and vault disconnected from live
-data. Use isolated fixtures for interactive review of those flows.
+data. The PR preview links from Notes to `/thought-review`, which uses
+fictional notes stored in each reviewer’s browser. The review surface and its
+fixture modules return 404 on production.
