@@ -1436,6 +1436,10 @@ a.quote-card {
   letter-spacing: -0.025em;
 }
 
+#book .cta-title {
+  overflow-wrap: anywhere;
+}
+
 .cta-sub {
   position: relative;
   margin-bottom: 42px;
@@ -2443,60 +2447,6 @@ body.page-research .featured-wrap {
 
 .read-prompt-btn {
   margin-inline-start: 8px;
-}
-
-#notes, #book {
-  color: #f4ebdc;
-  font-family: Georgia, "Times New Roman", serif;
-}
-
-#notes {
-  background: linear-gradient(130deg, #15121a, #101019);
-}
-
-#notes .section-title,
-#book .cta-title {
-  font-family: inherit;
-  font-weight: 600;
-}
-
-#notes .section-sub,
-#notes .quote-text,
-#book .cta-sub {
-  color: #e3d9ca;
-  font-family: inherit;
-  font-size: 1.125rem;
-  line-height: 1.7;
-}
-
-#notes .quote-card {
-  background: #1d1922;
-  border-color: #3b3441;
-}
-
-#book .cta-inner {
-  background: linear-gradient(150deg, #211813, #151117 65%);
-  border-color: #685039;
-}
-
-#book .cta-inner::before {
-  background: radial-gradient(circle, rgba(232, 156, 74, 0.16), transparent 70%);
-}
-
-#book :is(.section-label, .gradient-text, .muted-note) {
-  color: #f0bd80;
-  background: none;
-  -webkit-text-fill-color: currentColor;
-}
-
-#book .btn-outline {
-  color: #ffe0b5;
-  border-color: #88633e;
-}
-
-#book .btn-primary {
-  color: #221509;
-  background: #edb977;
 }
 
 @media (max-width: 960px) {
