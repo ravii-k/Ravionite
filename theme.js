@@ -41,9 +41,18 @@
     return data;
   }
 
+  function reduceMotion() {
+    return window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  }
+
   function animateNumber(id, from, to, duration, formatter) {
     var el = document.getElementById(id);
     if (!el) return;
+
+    if (reduceMotion()) {
+      el.textContent = formatter ? formatter(to) : String(to);
+      return;
+    }
 
     var start = performance.now();
 
@@ -77,7 +86,7 @@
     });
   }
 
-  function setupNav(navId) {
+  function setupNav(navId, sectionNavigation) {
     var nav = document.getElementById(navId || "navbar");
     if (!nav) return;
 
@@ -87,6 +96,95 @@
 
     syncNav();
     window.addEventListener("scroll", syncNav, { passive: true });
+    if (sectionNavigation) setupSectionNav(nav);
+
+  }
+
+  function setupSectionNav(nav) {
+    var list = nav.querySelector(".nav-links");
+    var links = Array.from(list.querySelectorAll('a[href^="#"]'));
+    var sections = links.map(function (link) {
+      return document.getElementById(link.hash.slice(1));
+    });
+    var menu = document.createElement("button");
+    menu.type = "button";
+    menu.className = "section-menu btn btn-outline";
+    menu.textContent = "Sections";
+    list.id = "section-nav-links";
+    menu.setAttribute("aria-controls", list.id);
+    menu.setAttribute("aria-expanded", "false");
+    nav.classList.add("section-nav");
+    nav.insertBefore(menu, list);
+
+    function setMenu(open) {
+      menu.setAttribute("aria-expanded", String(open));
+      nav.classList.toggle("menu-open", open);
+    }
+
+    menu.addEventListener("click", function () {
+      setMenu(!nav.classList.contains("menu-open"));
+    });
+    nav.addEventListener("keydown", function (event) {
+      if (event.key === "Escape" && nav.classList.contains("menu-open")) {
+        setMenu(false);
+        menu.focus();
+      }
+    });
+    nav.addEventListener("focusout", function (event) {
+      if (!nav.contains(event.relatedTarget)) setMenu(false);
+    });
+    document.addEventListener("click", function (event) {
+      if (!nav.contains(event.target)) setMenu(false);
+    });
+
+    links.forEach(function (link, index) {
+      link.addEventListener("click", function (event) {
+        if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+        if (!nav.classList.contains("menu-open")) return;
+        setMenu(false);
+        sections[index].setAttribute("tabindex", "-1");
+        sections[index].focus({ preventScroll: true });
+      });
+    });
+
+    var frame = 0;
+    var current = -2;
+    function update() {
+      frame = 0;
+      var readingLine = nav.getBoundingClientRect().bottom + 24;
+      var index = sections.reduce(function (active, section, position) {
+        return section.getBoundingClientRect().top <= readingLine ? position : active;
+      }, -1);
+      var page = document.documentElement;
+      if (window.scrollY > 0 && window.scrollY + window.innerHeight >= page.scrollHeight - 2) {
+        index = sections.length - 1;
+      }
+      if (current !== index) {
+        current = index;
+        links.forEach(function (link, position) {
+          if (position === current) link.setAttribute("aria-current", "location");
+          else link.removeAttribute("aria-current");
+        });
+        document.body.dataset.currentSection = sections[index] ? sections[index].id : "hero";
+      }
+      var active = links[index];
+      if (active && list.clientWidth) {
+        list.style.setProperty("--section-nav-x", active.getBoundingClientRect().left - list.getBoundingClientRect().left + "px");
+        list.style.setProperty("--section-nav-width", active.getBoundingClientRect().width + "px");
+      }
+      list.classList.toggle("has-current", Boolean(active));
+    }
+
+    function schedule() {
+      if (!frame) frame = window.requestAnimationFrame(update);
+    }
+
+    window.addEventListener("scroll", schedule, { passive: true });
+    window.addEventListener("resize", schedule);
+    window.addEventListener("hashchange", schedule);
+    window.addEventListener("pageshow", schedule);
+    if (document.fonts) document.fonts.ready.then(schedule);
+    update();
   }
 
   function setupScrollProgress(id) {
@@ -123,11 +221,12 @@
       });
     }
 
-    if (!window.gsap) {
+    if (!window.gsap || reduceMotion()) {
       showFallback();
       return;
     }
 
+    document.body.classList.add("hero-intro-running");
     var tl = window.gsap.timeline({ delay: 0.1 });
     if (badge) {
       tl.to(badge, { y: 0, opacity: 1, duration: 0.55, ease: "power2.out" });
@@ -150,28 +249,167 @@
     }
   }
 
-  function setupReveal() {
-    var items = document.querySelectorAll("[data-reveal]");
-    if (!items.length || !window.gsap || !window.ScrollTrigger) return;
-
-    window.gsap.registerPlugin(window.ScrollTrigger);
-    items.forEach(function (item) {
-      window.gsap.from(item, {
-        y: 32,
-        opacity: 0,
-        duration: 0.75,
-        ease: "power3.out",
-        scrollTrigger: {
-          trigger: item,
-          start: "top 84%",
-          once: true
-        }
+  function setupReveal(root) {
+    if (reduceMotion() || !window.IntersectionObserver || !Element.prototype.animate) return;
+    var items = (root || document).querySelectorAll("[data-reveal]");
+    if (!items.length) return;
+    var observer = new IntersectionObserver(function (entries) {
+      var groupCounts = new Map();
+      entries.forEach(function (entry) {
+        if (!entry.isIntersecting) return;
+        var item = entry.target;
+        observer.unobserve(item);
+        if (reduceMotion() || item.contains(document.activeElement)) return;
+        var group = item.parentElement;
+        var index = groupCounts.get(group) || 0;
+        groupCounts.set(group, index + 1);
+        var animation = item.animate([
+          { opacity: 0.6, translate: "0 12px" },
+          { opacity: 1, translate: "0 0" }
+        ], { duration: 340, delay: Math.min(index * 45, 180), fill: "backwards", easing: "ease-out" });
+        item.addEventListener("focusin", function () { animation.cancel(); }, { once: true });
       });
+    }, { threshold: 0.12 });
+    items.forEach(function (item) { observer.observe(item); });
+    return function () { observer.disconnect(); };
+  }
+
+  function setupProjects() {
+    if (!window.IntersectionObserver || reduceMotion()) return;
+    var touch = window.matchMedia("(hover: none), (pointer: coarse)");
+    var observer = new IntersectionObserver(function (entries) {
+      entries.forEach(function (entry) {
+        if (!entry.isIntersecting || !touch.matches || reduceMotion()) return;
+        observer.unobserve(entry.target);
+        entry.target.classList.add("project-visual-preview");
+        window.setTimeout(function () {
+          entry.target.classList.remove("project-visual-preview");
+        }, 1100);
+      });
+    }, { threshold: 0.35 });
+    if (touch.matches) {
+      document.querySelectorAll("#projects .detail-card").forEach(function (card) { observer.observe(card); });
+    }
+  }
+
+  function setupPromptReader() {
+    var dialog = document.getElementById("overlay");
+    var panel = dialog.querySelector(".overlay-card");
+    var closeButton = document.getElementById("overlayClose");
+    var copyButton = document.getElementById("overlayCopyBtn");
+    var trigger;
+    var prompt;
+    var animation;
+    var closing = false;
+    var previousOverflow;
+    var copyTimer;
+
+    function copy(button, text, label) {
+      NexusTheme.copyText(text).then(function () {
+        if (button === copyButton && (!dialog.open || prompt.prompt !== text)) return;
+        button.textContent = "Copied!";
+        button.classList.add("copied");
+        if (button === copyButton) window.clearTimeout(copyTimer);
+        var timer = window.setTimeout(function () {
+          button.textContent = label;
+          button.classList.remove("copied");
+        }, 1800);
+        if (button === copyButton) copyTimer = timer;
+      });
+    }
+
+    function origin() {
+      var from = trigger.closest(".prompt-card").getBoundingClientRect();
+      var to = dialog.getBoundingClientRect();
+      var offset = function (value) { return Math.max(-72, Math.min(72, value)); };
+      var x = offset(from.left + from.width / 2 - (to.left + to.width / 2));
+      var y = offset(from.top + from.height / 2 - (to.top + to.height / 2));
+      return { opacity: 0, transform: "translate(" + x + "px," + y + "px) scale(0.96)" };
+    }
+
+    function open(cardTrigger, item) {
+      if (dialog.open) return;
+      trigger = cardTrigger;
+      prompt = item;
+      document.getElementById("overlayTag").textContent = "Prompt " + item.num + " / " + item.tag;
+      document.getElementById("overlayTitle").textContent = item.title;
+      document.getElementById("overlayDesc").textContent = item.desc;
+      document.getElementById("overlayPrompt").textContent = item.prompt;
+      window.clearTimeout(copyTimer);
+      copyButton.textContent = "Copy Full Prompt";
+      copyButton.classList.remove("copied");
+      previousOverflow = document.body.style.overflow;
+      dialog.showModal();
+      document.body.style.overflow = "hidden";
+      panel.scrollTop = 0;
+      closeButton.focus({ preventScroll: true });
+      if (!reduceMotion() && panel.animate) {
+        animation = panel.animate([origin(), { opacity: 1, transform: "none" }], {
+          duration: 230, easing: "ease-out"
+        });
+      }
+    }
+
+    function finishClose() {
+      dialog.close();
+      document.body.style.overflow = previousOverflow;
+      trigger.focus({ preventScroll: true });
+      closing = false;
+      animation = null;
+    }
+
+    function close() {
+      if (!dialog.open || closing) return;
+      closing = true;
+      var style = getComputedStyle(panel);
+      var start = { opacity: style.opacity, transform: style.transform };
+      if (animation) animation.cancel();
+      if (reduceMotion() || !panel.animate) {
+        finishClose();
+        return;
+      }
+      animation = panel.animate([start, origin()], { duration: 170, easing: "ease-in", fill: "forwards" });
+      animation.onfinish = function () {
+        animation.cancel();
+        finishClose();
+      };
+    }
+
+    dialog.addEventListener("keydown", function (event) {
+      if (event.key !== "Escape") return;
+      event.preventDefault();
+      close();
     });
+    dialog.addEventListener("cancel", function (event) {
+      event.preventDefault();
+      close();
+    });
+    dialog.addEventListener("click", function (event) {
+      if (event.target === dialog) close();
+    });
+    closeButton.addEventListener("click", close);
+    copyButton.addEventListener("click", function () { copy(copyButton, prompt.prompt, "Copy Full Prompt"); });
+
+    return {
+      bindCard: function (card, item) {
+        var read = document.createElement("button");
+        read.type = "button";
+        read.className = "copy-btn read-prompt-btn";
+        read.textContent = "Read Prompt";
+        read.setAttribute("aria-label", "Read prompt: " + item.title);
+        read.setAttribute("aria-haspopup", "dialog");
+        card.appendChild(read);
+        var copyButton = card.querySelector(".copy-btn");
+        copyButton.addEventListener("click", function () { copy(copyButton, item.prompt, "Copy Prompt"); });
+        card.addEventListener("click", function (event) {
+          if (event.target !== copyButton) open(read, item);
+        });
+      }
+    };
   }
 
   function createHeroScene(options) {
-    if (!window.THREE) return null;
+    if (!window.THREE || reduceMotion()) return null;
 
     var canvas = document.getElementById(options.canvasId);
     var hero = document.querySelector(options.heroSelector || ".hero");
@@ -1009,20 +1247,22 @@
     var toggle = document.getElementById("thoughts-toggle");
     if (!grid) return;
 
+    var status = document.getElementById("thoughts-status");
+    var stopReveals;
     var expanded = false;
-    var seed = Array.isArray(window.RavioniteThoughtsSeed) ? window.RavioniteThoughtsSeed.slice() : [];
-    var thoughts = seed.map(function (body, index) {
-      return { id: "seed-" + index, body: body };
-    });
+    var thoughts = [];
 
     function render() {
       var visible = expanded ? thoughts : thoughts.slice(0, 4);
+      if (stopReveals) stopReveals();
       grid.innerHTML = visible.map(function (thought) {
-        return '<div class="quote-card" data-reveal><div class="quote-text">' + escapeHtml(thought.body || "") + '</div></div>';
+        return '<div class="quote-card" data-reveal><div class="quote-text thought-text">' + escapeHtml(thought.body) + '</div></div>';
       }).join("");
 
+      stopReveals = setupReveal(grid);
       if (toggle) {
         toggle.hidden = thoughts.length <= 4;
+        toggle.setAttribute("aria-expanded", String(expanded));
         toggle.textContent = expanded ? "Show Fewer Thoughts" : "See More Thoughts";
       }
     }
@@ -1034,15 +1274,30 @@
       });
     }
 
-    render();
+    var feed = /^deploy-preview-\d+--ravionite\.netlify\.app$/.test(window.location.hostname)
+      ? import("/.netlify/functions/thought-review?asset=fixtures").then(function (review) {
+        var explanation = document.createElement("p");
+        explanation.className = "contact-status";
+        explanation.textContent = "Sample Notes for this preview.";
+        var link = document.createElement("a");
+        link.href = "/thought-review";
+        link.textContent = "Open Thought Studio review";
+        link.className = "thought-review-link";
+        grid.before(explanation, link);
+        return { thoughts: review.publishedThoughts() };
+      })
+      : callPublicGateway("latest_thoughts", { limit: 12 });
 
-    callPublicGateway("latest_thoughts", { limit: 12 }).then(function (payload) {
-      var next = payload && Array.isArray(payload.thoughts) ? payload.thoughts : [];
-      if (!next.length) return;
-      thoughts = next;
+    feed.then(function (payload) {
+      if (!payload || !Array.isArray(payload.thoughts)) throw new Error("Invalid notes feed");
+      thoughts = payload.thoughts;
       render();
+      if (status) {
+        status.textContent = thoughts.length ? "" : "No published notes yet.";
+        status.hidden = thoughts.length > 0;
+      }
     }).catch(function () {
-      render();
+      if (status) status.textContent = "Notes are temporarily unavailable. Try reloading the page.";
     });
   }
 
@@ -1053,6 +1308,8 @@
     setupScrollProgress: setupScrollProgress,
     setupHeroIntro: setupHeroIntro,
     setupReveal: setupReveal,
+    setupProjects: setupProjects,
+    setupPromptReader: setupPromptReader,
     setupContactForm: setupContactForm,
     setupThoughtArchive: setupThoughtArchive,
     setupSampleChapterAccess: setupSampleChapterAccess,

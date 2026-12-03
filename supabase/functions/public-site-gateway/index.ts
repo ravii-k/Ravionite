@@ -194,12 +194,23 @@ async function handleSampleChapter(req: Request, adminClient: ReturnType<typeof 
 
 async function handleLatestThoughts(body: Record<string, unknown>, adminClient: ReturnType<typeof createClient>, corsHeaders: HeadersInit) {
   const requestedLimit = Math.max(1, Math.min(Number(body.limit) || 12, 24));
-  const result = await adminClient
-    .from("thoughts")
+  let result = await adminClient
+    .from("published_thoughts")
     .select("id, body, created_at")
-    .eq("is_published", true)
     .order("created_at", { ascending: false })
+    .order("id", { ascending: false })
     .limit(requestedLimit);
+
+  // Allow the gateway to be deployed before the owner migration.
+  if (result.error?.code === "PGRST205" || result.error?.code === "42P01") {
+    result = await adminClient
+      .from("thoughts")
+      .select("id, body, created_at")
+      .eq("is_published", true)
+      .order("created_at", { ascending: false })
+      .order("id", { ascending: false })
+      .limit(requestedLimit);
+  }
 
   if (result.error) {
     return json({ error: result.error.message }, 400, corsHeaders);
