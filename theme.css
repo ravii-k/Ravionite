@@ -2543,3 +2543,23 @@ body.page-research .featured-wrap {
   white-space: pre-wrap;
   overflow-wrap: anywhere;
 }
+
+.thought-review-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  margin: 8px 0 16px;
+  padding: 0 12px;
+  border-radius: 8px;
+  background: #302251;
+  color: #f7f1ff;
+  font: 600 0.875rem var(--font-body);
+  text-decoration: underline;
+  text-underline-offset: 0.18em;
+  white-space: nowrap;
+}
+
+.thought-review-link:focus-visible {
+  outline: 2px solid #cbb5ff;
+  outline-offset: 3px;
+}

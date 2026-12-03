@@ -1278,12 +1278,12 @@
       ? import("/.netlify/functions/thought-review?asset=fixtures").then(function (review) {
         var explanation = document.createElement("p");
         explanation.className = "contact-status";
-        explanation.append("Sample Notes for this preview. ");
+        explanation.textContent = "Sample Notes for this preview.";
         var link = document.createElement("a");
         link.href = "/thought-review";
         link.textContent = "Open Thought Studio review";
-        explanation.append(link);
-        grid.before(explanation);
+        link.className = "thought-review-link";
+        grid.before(explanation, link);
         return { thoughts: review.publishedThoughts() };
       })
       : callPublicGateway("latest_thoughts", { limit: 12 });
