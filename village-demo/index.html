@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#f4f0e5">
+  <meta name="description" content="Drive a bullock cart from the village banyan to an artisan’s workshop in a small illustrated Ravionite landscape.">
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="./village.css">
+  <title>The bullock-cart trail · Ravionite</title>
+  <script type="module" src="./ride.js"></script>
+</head>
+<body>
+  <header class="masthead">
+    <div class="mast-inner">
+      <div class="imprint"><i class="wheel" aria-hidden="true"></i>Ravionite</div>
+      <span class="guide-name">Village field guide</span>
+      <nav aria-label="Village">
+        <a href="#workshop" id="directory-link">Open workshop <span aria-hidden="true">→</span></a>
+        <button type="button" id="sound" aria-pressed="false" hidden><i class="level" aria-hidden="true"></i><span class="sound-label">Sound off</span></button>
+      </nav>
+    </div>
+  </header>
+  <main>
+    <header class="introduction">
+      <div>
+        <p class="overline region"><i aria-hidden="true"></i> Western Uttar Pradesh</p>
+        <h1>The bullock-cart <em>trail</em></h1>
+        <p class="deck">Follow the earthen lane from the village banyan to the artisan’s indigo awning.</p>
+      </div>
+      <div class="route-key" aria-label="Route from Chaupal to Workshop">
+        <span class="overline">Your route</span>
+        <div><b class="start-dot"></b>Chaupal <i></i> Workshop <b class="finish-dot"></b></div>
+      </div>
+    </header>
+
+    <section class="ride" aria-label="Village cart ride" hidden>
+      <div class="scene-wrap">
+        <canvas id="trail" tabindex="0" aria-label="Village lane with a yoked pair of bullocks and a timber cart" aria-describedby="drive-help"></canvas>
+        <div class="place-label" id="banyan-label" aria-hidden="true">Banyan chaupal</div>
+        <div class="place-label" id="awning-label" aria-hidden="true">Workshop</div>
+        <a id="enter-workshop" href="#workshop" hidden>Enter workshop <span aria-hidden="true">→</span></a>
+      </div>
+      <div class="ride-rail">
+        <div class="position">
+          <i class="location-mark" aria-hidden="true"></i>
+          <div><span class="overline">On the trail</span>
+            <strong id="location" role="status">At the banyan chaupal</strong>
+          </div>
+        </div>
+        <p class="keys" aria-hidden="true"><span><kbd>↑</kbd> Hold to drive</span><span><kbd>←</kbd><kbd>→</kbd> Steer</span><span><kbd>↓</kbd> Reverse</span><small>or WASD</small></p>
+        <div class="touch-controls" role="group" aria-label="Hold a control to drive">
+          <button type="button" data-drive="left" aria-label="Steer left"><span aria-hidden="true">←</span><small>Left</small></button>
+          <button type="button" data-drive="right" aria-label="Steer right"><span aria-hidden="true">→</span><small>Right</small></button>
+          <button type="button" data-drive="back" aria-label="Reverse"><span aria-hidden="true">↓</span><small>Reverse</small></button>
+          <button type="button" data-drive="forward" aria-label="Drive forward"><span aria-hidden="true">↑</span><small>Drive</small></button>
+        </div>
+      </div>
+      <p id="drive-help"><strong>Driving guide</strong> <span class="keyboard-help">Hold Up or W to set off. Steer with Left and Right or A and D. Down or S reverses. At the awning, press Enter.</span><span class="touch-help">Hold Drive to set off. Use Left or Right to steer. At the indigo awning, tap Enter workshop.</span></p>
+    </section>
+    <section id="workshop" aria-labelledby="workshop-title">
+      <div class="awning" aria-hidden="true"></div>
+      <div class="workshop-inner">
+        <p class="overline">Village directory <span aria-hidden="true">/</span> Projects</p>
+        <h2 id="workshop-title" tabindex="-1">Artisan’s <em>Workshop</em></h2>
+        <article class="project">
+          <div class="project-heading"><i class="terminal" aria-hidden="true">›_</i><div><p class="overline">macOS AI client</p><h3>QwenFree</h3></div></div>
+          <p>An open-source Mac client for the community uncensored Qwen3.8-27B model. Run it with a temporary Kaggle GPU notebook, or use a smaller model locally on Apple Silicon.</p>
+          <a class="source-link" href="https://github.com/ravii-k/uncensoredqwen">View source on GitHub <span class="source-arrow" aria-hidden="true">→</span></a>
+        </article>
+        <a href="#trail" id="return-trail" hidden><span aria-hidden="true">←</span> Return to the trail</a>
+      </div>
+    </section>
+  </main>
+</body>
+</html>
